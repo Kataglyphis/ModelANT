@@ -14,7 +14,7 @@ except ImportError as error:
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from onnx_compat import expand_vector_matmuls, vector_matmuls  # noqa: E402
+from onnx_compat import expand_vector_matmuls, vector_matmuls
 
 
 def graph_model(project_rank):

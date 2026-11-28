@@ -3,10 +3,10 @@
 import contextlib
 import io
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from model_metadata import main, model_problems
@@ -42,7 +42,7 @@ class ModelMetadataTests(unittest.TestCase):
 
     def test_a_license_outside_the_policy_fails(self):
         d = self.model({**SPEC, "license": "AGPL-3.0-only"})
-        self.assertEqual([f"m: license 'AGPL-3.0-only' is neither permissive nor an approved community license"],
+        self.assertEqual(["m: license 'AGPL-3.0-only' is neither permissive nor an approved community license"],
                          model_problems(d))
 
     def test_a_community_license_needs_obligations(self):

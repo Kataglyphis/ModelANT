@@ -1,18 +1,17 @@
 # Export metadata fixes the input and output contract consumed by kataglyphis_inference.
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 import onnx
 import onnxruntime as ort
 import torch
-import torch.nn as nn
-
-from inference_contract import validate_outputs
 from compare import prepare
+from inference_contract import validate_outputs
 from onnx_compat import expand_vector_matmuls, vector_matmuls
+from torch import nn
 
 
 def main():
@@ -63,7 +62,8 @@ def main():
         opset_version=17, do_constant_folding=True, dynamo=False,
     )
 
-    meta = json.load(open(a.model_json))
+    with open(a.model_json) as f:
+        meta = json.load(f)
     proto = onnx.load(a.out)
     # The concatenation leaves the output's dimensions symbolic; they are fixed, so say so.
     dims = proto.graph.output[0].type.tensor_type.shape.dim

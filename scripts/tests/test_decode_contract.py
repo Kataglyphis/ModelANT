@@ -276,8 +276,8 @@ class RawAndDigestContractTests(unittest.TestCase):
     def test_a_published_raw_case_may_not_change(self):
         changed = raw_case(self.spec, "suppression_in_model_input_pixels")
         changed["score_threshold"] = 0.5
-        self.assertEqual([f"raw case suppression_in_model_input_pixels changed (digest {checks.case_digest(changed)}): "
-                          "a published case changes only with schema_version"], checks.published_problems(self.spec))
+        self.assertEqual([(f"raw case suppression_in_model_input_pixels changed (digest {checks.case_digest(changed)}): "
+                           "a published case changes only with schema_version")], checks.published_problems(self.spec))
 
 
 if __name__ == "__main__":

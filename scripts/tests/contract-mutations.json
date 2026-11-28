@@ -514,7 +514,7 @@
   {
     "id": "genai.tie-embedding-int8-table",
     "target": "scripts/export_genai.py",
-    "find": "        node.input[0] = siblings[0]\n",
+    "find": "    node.input[0] = siblings[0]\n",
     "replace": "",
     "test": "python3 -I scripts/tests/test_export_genai.py",
     "why": "The Gather must read the int8 copy, or the fp32 table stays."
@@ -522,7 +522,7 @@
   {
     "id": "genai.tie-embedding-dequantize",
     "target": "scripts/export_genai.py",
-    "find": "            gather.output[0] = f\"{rows}_quantized\"\n",
+    "find": "        gather.output[0] = f\"{rows}_quantized\"\n",
     "replace": "",
     "test": "python3 -I scripts/tests/test_export_genai.py",
     "why": "Without the dequantize step the next layer would read int8 rows as floats."
@@ -546,8 +546,8 @@
   {
     "id": "genai.tie-embedding-tied-only",
     "target": "scripts/export_genai.py",
-    "find": "        if weight not in inits or not all(name in inits for name in siblings):",
-    "replace": "        if weight not in inits:",
+    "find": "    if weight not in inits or not all(name in inits for name in siblings):",
+    "replace": "    if weight not in inits:",
     "test": "python3 -I scripts/tests/test_export_genai.py",
     "why": "Only a weight the quantizer already holds as int8 can be gathered as int8."
   },

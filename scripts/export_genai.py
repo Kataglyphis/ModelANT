@@ -65,35 +65,45 @@ def quantize(model_dir: pathlib.Path, options: dict) -> None:
     shutil.rmtree(staged)
 
 
-def tie_embedding(graph, make_node) -> list[str]:
-    """Gather the embedding from the int8 copy of its tied weight, then dequantize; the fp32 table goes. The tables it re-pointed."""
-    inits = {t.name: t for t in graph.initializer}
+def _consumers(graph) -> dict[str, list]:
+    """Every node that reads each value, by the value's name."""
     consumers: dict[str, list] = {}
     for node in graph.node:
         for name in node.input:
             consumers.setdefault(name, []).append(node)
-    nodes, tied, after, retyped = [], [], {}, set()
-    for node in graph.node:
-        nodes.append(node)
-        weight = node.input[0] if node.op_type == "Transpose" and node.input else ""
-        siblings = [f"{weight}_quantized", f"{weight}_scale", f"{weight}_zero_point"]
-        # Only a tied table qualifies: an fp32 weight that the quantizer already holds as int8 for its MatMul.
-        if weight not in inits or not all(name in inits for name in siblings):
-            continue
-        gathers = consumers.get(node.output[0], [])
-        if not gathers or any(g.op_type != "Gather" or g.input[0] != node.output[0] for g in gathers):
-            continue
-        node.input[0] = siblings[0]
-        tied.append(weight)
-        retyped.add(node.output[0])
-        for gather in gathers:
-            rows = gather.output[0]
-            gather.output[0] = f"{rows}_quantized"
-            # Dequantized with the MatMul's own scale and zero point, so the table and lm_head stay one set of numbers.
-            after[gather.name] = make_node("DequantizeLinear", [gather.output[0], siblings[1], siblings[2]], [rows],
-                                          name=f"{gather.name}_dequantize")
+    return consumers
+
+
+def _tied_table(node, inits: dict, consumers: dict) -> tuple[list[str], list]:
+    """The int8 siblings and Gathers of a Transpose over a tied table; both empty for any other node."""
+    weight = node.input[0] if node.op_type == "Transpose" and node.input else ""
+    siblings = [f"{weight}_quantized", f"{weight}_scale", f"{weight}_zero_point"]
+    # Only a tied table qualifies: an fp32 weight that the quantizer already holds as int8 for its MatMul.
+    if weight not in inits or not all(name in inits for name in siblings):
+        return [], []
+    gathers = consumers.get(node.output[0], [])
+    if not gathers or any(g.op_type != "Gather" or g.input[0] != node.output[0] for g in gathers):
+        return [], []
+    return siblings, gathers
+
+
+def _gather_int8(node, siblings: list[str], gathers: list, make_node) -> dict:
+    """Point the Transpose at the int8 table; the DequantizeLinear that follows each Gather, by the Gather's name."""
+    node.input[0] = siblings[0]
+    after = {}
+    for gather in gathers:
+        rows = gather.output[0]
+        gather.output[0] = f"{rows}_quantized"
+        # Dequantized with the MatMul's own scale and zero point, so the table and lm_head stay one set of numbers.
+        after[gather.name] = make_node("DequantizeLinear", [gather.output[0], siblings[1], siblings[2]], [rows],
+                                      name=f"{gather.name}_dequantize")
+    return after
+
+
+def _insert_after_gathers(graph, after: dict) -> None:
+    """Each new node right behind the Gather it dequantizes."""
     ordered = []
-    for node in nodes:
+    for node in graph.node:
         ordered.append(node)
         if node.op_type == "Gather" and node.name in after:
             ordered.append(after[node.name])
@@ -101,12 +111,32 @@ def tie_embedding(graph, make_node) -> list[str]:
     ordered = [copy.deepcopy(node) for node in ordered]
     del graph.node[:]
     graph.node.extend(ordered)
+
+
+def _drop_float_tables(graph, inits: dict, tied: list[str], retyped: set) -> None:
+    """The stale float shape records and every fp32 table no node reads any more."""
     # The export's shape records name the transposed table float, which it no longer is; ORT refuses such a graph.
     for record in [v for v in graph.value_info if v.name in retyped]:
         graph.value_info.remove(record)
     for weight in tied:
         if not any(weight in n.input for n in graph.node):
             graph.initializer.remove(inits[weight])
+
+
+def tie_embedding(graph, make_node) -> list[str]:
+    """Gather the embedding from the int8 copy of its tied weight, then dequantize; the fp32 table goes. The tables it re-pointed."""
+    inits = {t.name: t for t in graph.initializer}
+    consumers = _consumers(graph)
+    tied, after, retyped = [], {}, set()
+    for node in graph.node:
+        siblings, gathers = _tied_table(node, inits, consumers)
+        if not gathers:
+            continue
+        tied.append(node.input[0])
+        retyped.add(node.output[0])
+        after.update(_gather_int8(node, siblings, gathers, make_node))
+    _insert_after_gathers(graph, after)
+    _drop_float_tables(graph, inits, tied, retyped)
     return tied
 
 

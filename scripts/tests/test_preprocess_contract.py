@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
-from pathlib import Path
 import sys
 import unittest
+from pathlib import Path
 
 import numpy as np
 from PIL import Image

@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Kataglyphis
 # SPDX-License-Identifier: Apache-2.0
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 

@@ -3,8 +3,8 @@
 """two_cats.png is the lossless decode of two_cats.jpg, so every detector reads the same pixels."""
 import hashlib
 import re
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 import numpy as np
 from PIL import Image

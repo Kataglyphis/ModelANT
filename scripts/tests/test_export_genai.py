@@ -8,11 +8,15 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export_genai
 
-SPEC = json.loads((Path(__file__).resolve().parents[2] / "models" / "smollm2_135m_instruct" / "model.json").read_text())
+MODELS = Path(__file__).resolve().parents[2] / "models"
+SPEC = json.loads((MODELS / "smollm2_135m_instruct" / "model.json").read_text())
+WEB = json.loads((MODELS / "smollm2_135m_instruct_web" / "model.json").read_text())
 CASE = {"name": "c", "must_contain": "Paris", "expected_ids": [1, 2]}
 
 
@@ -55,6 +59,79 @@ class ExportGenaiTests(unittest.TestCase):
         contract = json.loads(export_genai.CONTRACT.read_text())
         named = {c["model"] for c in contract["cases"]}
         self.assertIn(SPEC["genai"]["directory"], named)
+        self.assertIn(WEB["genai"]["directory"], named)
+
+    def test_the_web_variant_quantizes_matmul_to_int8_without_matmulnbits(self):
+        # ORT Web's wasm has no 4-bit kernel, so the browser's model must come from fp32 weights, not the builder's int4 or int8.
+        self.assertEqual("fp32", WEB["genai"]["precision"])
+        self.assertEqual({"op_types": ["MatMul", "Gather"], "weight_type": "QInt8", "per_channel": False, "tied_embedding": True},
+                         WEB["genai"]["quantize"])
+        self.assertEqual(SPEC["upstream"], WEB["upstream"])
+
+    def test_only_a_spec_with_quantize_gets_the_int8_step(self):
+        for spec, steps in ((WEB, ["build", "quantize", "tie"]), (SPEC, ["build"])):
+            with mock.patch.object(export_genai, "build") as build, mock.patch.object(export_genai, "quantize") as quantize, \
+                    mock.patch.object(export_genai, "tie_quantized_embedding", return_value=["W"]) as tie:
+                export_genai.export(self.work, self.model, spec["genai"], self.work / "cache")
+            done = [name for name, step in (("build", build), ("quantize", quantize), ("tie", tie)) if step.called]
+            self.assertEqual(steps, done, spec["name"])
+
+    def graph(self, *nodes, inits=("W", "W_quantized", "W_scale", "W_zero_point")):
+        """A stand-in for onnx's GraphProto: nodes with op_type, name, input and output, and named initializers."""
+        node = lambda op, name, inputs, outputs: SimpleNamespace(op_type=op, name=name, input=list(inputs), output=list(outputs))
+        return SimpleNamespace(node=[node(*n) for n in nodes], initializer=[SimpleNamespace(name=i) for i in inits],
+                               value_info=[SimpleNamespace(name=v) for v in ("T", "E")])
+
+    @staticmethod
+    def make_node(op, inputs, outputs, name):
+        """onnx.helper.make_node's shape, enough for the surgery."""
+        return SimpleNamespace(op_type=op, name=name, input=list(inputs), output=list(outputs))
+
+    def test_the_tied_embedding_gathers_int8_rows_and_dequantizes_them(self):
+        g = self.graph(("Transpose", "t", ["W"], ["T"]), ("Gather", "g", ["T", "ids"], ["E"]), ("Mul", "m", ["E", "x"], ["Y"]),
+                       ("MatMulInteger", "lm", ["a", "W_quantized", "z", "W_zero_point"], ["L"]))
+        self.assertEqual(["W"], export_genai.tie_embedding(g, self.make_node))
+        self.assertEqual([("Transpose", ["W_quantized"], ["T"]), ("Gather", ["T", "ids"], ["E_quantized"]),
+                          ("DequantizeLinear", ["E_quantized", "W_scale", "W_zero_point"], ["E"]), ("Mul", ["E", "x"], ["Y"]),
+                          ("MatMulInteger", ["a", "W_quantized", "z", "W_zero_point"], ["L"])],
+                         [(n.op_type, n.input, n.output) for n in g.node])
+        self.assertEqual(["W_quantized", "W_scale", "W_zero_point"], [i.name for i in g.initializer], "the fp32 table is gone")
+        self.assertEqual(["E"], [v.name for v in g.value_info], "the int8 table loses its float shape record")
+
+    def test_an_untied_or_still_used_table_stays(self):
+        untied = self.graph(("Transpose", "t", ["W"], ["T"]), ("Gather", "g", ["T", "ids"], ["E"]), inits=("W",))
+        self.assertEqual([], export_genai.tie_embedding(untied, self.make_node))
+        self.assertEqual(["W"], untied.node[0].input)
+        shared = self.graph(("Transpose", "t", ["W"], ["T"]), ("Gather", "g", ["T", "ids"], ["E"]), ("MatMul", "mm", ["a", "W"], ["Y"]))
+        self.assertEqual(["W"], export_genai.tie_embedding(shared, self.make_node))
+        self.assertIn("W", [i.name for i in shared.initializer], "a table another node still reads stays")
+        not_gathered = self.graph(("Transpose", "t", ["W"], ["T"]), ("MatMul", "mm", ["a", "T"], ["Y"]))
+        self.assertEqual([], export_genai.tie_embedding(not_gathered, self.make_node))
+
+    def test_the_web_variant_ties_its_embedding(self):
+        self.assertTrue(WEB["genai"]["quantize"]["tied_embedding"])
+        self.assertNotIn("tied_embedding", SPEC["genai"].get("quantize", {}))
+
+    def test_quantize_replaces_the_graph_and_its_data_under_their_names(self):
+        (self.model / "model.onnx").write_bytes(b"fp32 graph")
+        (self.model / "model.onnx.data").write_bytes(b"fp32 weights")
+        calls = []
+
+        def quantize_dynamic(src, out, **options):
+            calls.append((src, out.name, options))
+            out.write_bytes(b"int8 graph")
+            (out.parent / "model.onnx.data").write_bytes(b"int8 weights")
+
+        stand_in = SimpleNamespace(quantize_dynamic=quantize_dynamic, QuantType=SimpleNamespace(QInt8="qint8"))
+        with mock.patch.object(export_genai.importlib, "import_module", return_value=stand_in):
+            export_genai.quantize(self.model, WEB["genai"]["quantize"])
+        ((src, out_name, options),) = calls
+        self.assertEqual((self.model / "model.onnx", "model.onnx"), (src, out_name))
+        self.assertEqual({"op_types_to_quantize": ["MatMul", "Gather"], "weight_type": "qint8", "per_channel": False,
+                          "use_external_data_format": True}, options)
+        self.assertEqual(b"int8 graph", (self.model / "model.onnx").read_bytes())
+        self.assertEqual(b"int8 weights", (self.model / "model.onnx.data").read_bytes())
+        self.assertFalse((self.work / "m-cpu.int8").exists(), "the staging directory is removed")
 
     def test_the_archive_is_reproducible_and_has_one_top_directory(self):
         first, second = self.work / "a.tar.xz", self.work / "b.tar.xz"

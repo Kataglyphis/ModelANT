@@ -478,5 +478,85 @@
     "replace": "SHA256 c6cd81c5125e0772096c6e2968353c758bb5ecb3b2dbf7ec2d1c522b57c75f00",
     "test": "python3 -I -m unittest discover -s scripts/tests -p test_lossless_fixture.py",
     "why": "the detectors pin the PNG's bytes; a re-encode with another digest must fail here first"
+  },
+  {
+    "id": "genai.quantize-moves-data",
+    "target": "scripts/export_genai.py",
+    "find": "    for name in (\"model.onnx\", \"model.onnx.data\"):\n        (model_dir / name).unlink(missing_ok=True)",
+    "replace": "    for name in (\"model.onnx\",):\n        (model_dir / name).unlink(missing_ok=True)",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "The int8 graph names its own weights file; leaving the fp32 one would ship a graph without its data."
+  },
+  {
+    "id": "genai.quantize-external-data",
+    "target": "scripts/export_genai.py",
+    "find": "                       use_external_data_format=True)",
+    "replace": "                       use_external_data_format=False)",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "GenAI exports keep their weights beside the graph, and ORT Web fetches them by that name."
+  },
+  {
+    "id": "genai.quantize-runs",
+    "target": "scripts/export_genai.py",
+    "find": "    if \"quantize\" in genai:\n        quantize(",
+    "replace": "    if False:\n        quantize(",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "A web variant built without the int8 step would ship fp32 weights under its name."
+  },
+  {
+    "id": "genai.tie-embedding-runs",
+    "target": "scripts/export_genai.py",
+    "find": "        if genai[\"quantize\"].get(\"tied_embedding\"):",
+    "replace": "        if False:",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "Without the step the web model ships its tied embedding twice, once as 113 MB of fp32."
+  },
+  {
+    "id": "genai.tie-embedding-int8-table",
+    "target": "scripts/export_genai.py",
+    "find": "        node.input[0] = siblings[0]\n",
+    "replace": "",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "The Gather must read the int8 copy, or the fp32 table stays."
+  },
+  {
+    "id": "genai.tie-embedding-dequantize",
+    "target": "scripts/export_genai.py",
+    "find": "            gather.output[0] = f\"{rows}_quantized\"\n",
+    "replace": "",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "Without the dequantize step the next layer would read int8 rows as floats."
+  },
+  {
+    "id": "genai.tie-embedding-drops-fp32",
+    "target": "scripts/export_genai.py",
+    "find": "            graph.initializer.remove(inits[weight])\n",
+    "replace": "            pass\n",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "The fp32 table is what makes the archive large; it must leave the graph."
+  },
+  {
+    "id": "genai.tie-embedding-keeps-shared",
+    "target": "scripts/export_genai.py",
+    "find": "        if not any(weight in n.input for n in graph.node):\n",
+    "replace": "        if True:\n",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "A table another node still reads must stay, or the graph breaks."
+  },
+  {
+    "id": "genai.tie-embedding-tied-only",
+    "target": "scripts/export_genai.py",
+    "find": "        if weight not in inits or not all(name in inits for name in siblings):",
+    "replace": "        if weight not in inits:",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "Only a weight the quantizer already holds as int8 can be gathered as int8."
+  },
+  {
+    "id": "genai.tie-embedding-drops-float-record",
+    "target": "scripts/export_genai.py",
+    "find": "        graph.value_info.remove(record)\n",
+    "replace": "        pass\n",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "ORT refuses a graph whose shape record calls the int8 table float."
   }
 ]

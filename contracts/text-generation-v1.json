@@ -9,6 +9,14 @@
       "max_new_tokens": 8,
       "must_contain": "Paris",
       "expected_ids": [504, 3575, 282, 4649, 314, 7042, 30, 2]
+    },
+    {
+      "name": "capital-of-france",
+      "model": "smollm2_135m_instruct-web",
+      "messages": [{"role": "user", "content": "What is the capital of France? Answer in one word."}],
+      "max_new_tokens": 8,
+      "must_contain": "Paris",
+      "expected_ids": [504, 3575, 282, 4649, 314, 7042, 30, 2]
     }
   ]
 }

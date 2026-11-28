@@ -3,6 +3,7 @@
 """Build a text-generation model for ONNX Runtime GenAI from its pinned upstream, check it, and pack it."""
 import argparse
 import contextlib
+import copy
 import importlib
 import json
 import lzma
@@ -46,6 +47,95 @@ def build(src: pathlib.Path, out: pathlib.Path, genai: dict, cache: pathlib.Path
     builder = importlib.import_module("onnxruntime_genai.models.builder")
     args = (None, str(src), str(out), genai["precision"], genai["execution_provider"], str(cache))
     builder.create_model(*args, **builder.parse_extra_options(*args, []))
+
+
+def quantize(model_dir: pathlib.Path, options: dict) -> None:
+    """MatMul and Gather weights to int8 with dynamically quantized activations: MatMulInteger, which ORT Web's wasm runs with SIMD kernels."""
+    q = importlib.import_module("onnxruntime.quantization")
+    # The quantizer names the external data after its output file, so it writes into a sibling directory under the final names.
+    staged = model_dir.parent / f"{model_dir.name}.int8"
+    shutil.rmtree(staged, ignore_errors=True)
+    staged.mkdir()
+    q.quantize_dynamic(model_dir / "model.onnx", staged / "model.onnx", op_types_to_quantize=options["op_types"],
+                       weight_type=getattr(q.QuantType, options["weight_type"]), per_channel=options["per_channel"],
+                       use_external_data_format=True)
+    for name in ("model.onnx", "model.onnx.data"):
+        (model_dir / name).unlink(missing_ok=True)
+        (staged / name).rename(model_dir / name)
+    shutil.rmtree(staged)
+
+
+def tie_embedding(graph, make_node) -> list[str]:
+    """Gather the embedding from the int8 copy of its tied weight, then dequantize; the fp32 table goes. The tables it re-pointed."""
+    inits = {t.name: t for t in graph.initializer}
+    consumers: dict[str, list] = {}
+    for node in graph.node:
+        for name in node.input:
+            consumers.setdefault(name, []).append(node)
+    nodes, tied, after, retyped = [], [], {}, set()
+    for node in graph.node:
+        nodes.append(node)
+        weight = node.input[0] if node.op_type == "Transpose" and node.input else ""
+        siblings = [f"{weight}_quantized", f"{weight}_scale", f"{weight}_zero_point"]
+        # Only a tied table qualifies: an fp32 weight that the quantizer already holds as int8 for its MatMul.
+        if weight not in inits or not all(name in inits for name in siblings):
+            continue
+        gathers = consumers.get(node.output[0], [])
+        if not gathers or any(g.op_type != "Gather" or g.input[0] != node.output[0] for g in gathers):
+            continue
+        node.input[0] = siblings[0]
+        tied.append(weight)
+        retyped.add(node.output[0])
+        for gather in gathers:
+            rows = gather.output[0]
+            gather.output[0] = f"{rows}_quantized"
+            # Dequantized with the MatMul's own scale and zero point, so the table and lm_head stay one set of numbers.
+            after[gather.name] = make_node("DequantizeLinear", [gather.output[0], siblings[1], siblings[2]], [rows],
+                                          name=f"{gather.name}_dequantize")
+    ordered = []
+    for node in nodes:
+        ordered.append(node)
+        if node.op_type == "Gather" and node.name in after:
+            ordered.append(after[node.name])
+    # Copies, since clearing a protobuf's repeated field can release the elements it held.
+    ordered = [copy.deepcopy(node) for node in ordered]
+    del graph.node[:]
+    graph.node.extend(ordered)
+    # The export's shape records name the transposed table float, which it no longer is; ORT refuses such a graph.
+    for record in [v for v in graph.value_info if v.name in retyped]:
+        graph.value_info.remove(record)
+    for weight in tied:
+        if not any(weight in n.input for n in graph.node):
+            graph.initializer.remove(inits[weight])
+    return tied
+
+
+def tie_quantized_embedding(model_dir: pathlib.Path) -> list[str]:
+    """tie_embedding on model.onnx, saved again with its weights in model.onnx.data."""
+    onnx = importlib.import_module("onnx")
+    model = onnx.load(str(model_dir / "model.onnx"), load_external_data=True)
+    tied = tie_embedding(model.graph, onnx.helper.make_node)
+    if not tied:
+        raise SystemExit(f"{model_dir}: no tied embedding to quantize")
+    # The saver appends to an existing data file, so the new graph and its data go to a fresh directory first.
+    staged = model_dir.parent / f"{model_dir.name}.tied"
+    shutil.rmtree(staged, ignore_errors=True)
+    staged.mkdir()
+    onnx.save_model(model, str(staged / "model.onnx"), save_as_external_data=True, all_tensors_to_one_file=True,
+                    location="model.onnx.data")
+    for name in ("model.onnx", "model.onnx.data"):
+        (staged / name).replace(model_dir / name)
+    shutil.rmtree(staged)
+    return tied
+
+
+def export(src: pathlib.Path, model_dir: pathlib.Path, genai: dict, cache: pathlib.Path) -> None:
+    """The builder's export, then the int8 step where the spec asks for it."""
+    build(src, model_dir, genai, cache)
+    if "quantize" in genai:
+        quantize(model_dir, genai["quantize"])
+        if genai["quantize"].get("tied_embedding"):
+            print(f"tied embedding now int8: {tie_quantized_embedding(model_dir)}")
 
 
 def decode(model_dir: pathlib.Path, messages: list, max_new_tokens: int) -> tuple[list[int], str]:
@@ -144,7 +234,7 @@ def main() -> int:
     model_root = args.model_json.parent
     src = fetch_upstream(spec, args.work)
     model_dir = args.work / spec["genai"]["directory"]
-    build(src, model_dir, spec["genai"], args.work / "builder-cache")
+    export(src, model_dir, spec["genai"], args.work / "builder-cache")
     problems = contract_problems(model_dir, json.loads(CONTRACT.read_text()))
     for problem in problems:
         print(f"CONTRACT FAIL: {problem}", file=sys.stderr)

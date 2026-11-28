@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- `smollm2_135m_instruct_web`: SmolLM2-135M-Instruct for ORT Web's CPU build (OmniAccelerANT browser port, step 11).
+  `export_genai.py` gains `genai.quantize`: from the builder's fp32 export, `quantize_dynamic` turns `MatMul` and
+  `Gather` into int8 `MatMulInteger`, which ORT Web's wasm runs with SIMD kernels, where the int4 model's
+  `MatMulNBits` dequantizes on every call. `tied_embedding` makes the embedding gather from the int8 copy of the
+  tied `lm_head` weight and dequantize the rows, so the 113 MB fp32 table leaves the archive. Its
+  `text-generation-v1` case records the int4 model's exact ids, which both the native decode and Chrome match. On a
+  Pi 5 in Chrome it decodes 12.2 tokens/s at 2 threads against 2.3 for int4; the archive is 89 MB (128 MB without
+  the tied embedding). Ten `genai.quantize-*` and `genai.tie-embedding-*` recipes.
+- The new case names a model that OxidANT's `crates/text/tests/contract.rs` and OrchestrANT's replay do not lock.
+  When they move their ModelANT pin, each replays only the cases whose `model` its own `llm.lock` pins, and
+  reports the others as skipped instead of failing on a missing directory.
+
 - The docs match the tree again; no data or code changed. The README quick start clones with `--recurse-submodules`,
   which `build.sh` needs to source the hub, and says the image's uid 1001 must write `dist/`. `docs/models.md` counts
   six image-shared pins (sympy came with the GenAI export), shows the `check.sh` call, tags `<name>-v<N>` instead of

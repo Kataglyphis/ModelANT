@@ -38,7 +38,9 @@ built by `scripts/export_genai.py`:
 - **Export:** the image's chain `onnxruntime_genai.models.builder`, called through its Python
   API at `genai.precision` for `genai.execution_provider`. Its CLI cannot start on Python 3.15:
   `argparse` rejects the unescaped `%` in the `--extra_options` help of GenAI v0.17.0.
-- **Contract:** every case of `contracts/text-generation-v1.json` that names the directory is
+- **Contract:** each case names its model directory in `model`. A consumer replays the cases of the models
+  its own `llm.lock` pins and reports the others as skipped. Every case of `contracts/text-generation-v1.json`
+  that names the directory is
   decoded greedily through the model's own chat template. The text must contain `must_contain`
   and the new tokens must equal `expected_ids`; a case without recorded ids fails and prints the
   ids its export produced, so recording them is a reviewed commit.
@@ -49,6 +51,29 @@ built by `scripts/export_genai.py`:
 | Model | Precision | Archive | Contract case |
 | --- | --- | --- | --- |
 | `smollm2_135m_instruct` | int4, CPU | 70 MB | "The capital of France is Paris." |
+| `smollm2_135m_instruct_web` | int8 `MatMulInteger`, ORT Web's CPU build | 89 MB | "The capital of France is Paris.", the same ids |
+
+**The web variant.** ORT Web's wasm has no 4-bit GEMM kernel, so its `MatMulNBits` dequantizes the weights on
+every call; the builder's int4 and int8 both export that operator. `genai.quantize` therefore starts from the
+builder's fp32 export and runs `onnxruntime.quantization.quantize_dynamic` over `MatMul` and `Gather`, with
+`QInt8` weights and per-tensor scales. The result is `MatMulInteger` with dynamically quantized activations, which
+the wasm runs with SIMD kernels. SmolLM2 ties its embedding to `lm_head`, and the export keeps that table as one
+fp32 initializer of 113 MB, which the embedding's `Gather` reads through a `Transpose`. `tied_embedding` points that
+`Transpose` at the int8 copy the quantizer made for `lm_head` and dequantizes the gathered rows with its scale, so
+the fp32 table leaves the archive. Native GenAI decodes the result to the same contract ids as the int4 model.
+Measured on a
+Pi 5 in Chrome 157 on ORT Web 1.31.1's CPU build, 8 new tokens after the 42-token contract prompt:
+
+| Variant | Threads | First token | Decode |
+| --- | --- | --- | --- |
+| `smollm2_135m_instruct-cpu`, int4 | 2 | 1.1 s | 2.3 tokens/s |
+| `smollm2_135m_instruct-web`, int8 | 1 | 1.2 s | 7.1 tokens/s |
+| `smollm2_135m_instruct-web`, int8 | 2 | 0.8 s | 12.2 tokens/s |
+| `smollm2_135m_instruct-web`, int8 | 4 | 0.9 s | 8.0 tokens/s |
+
+Every run decoded the contract's exact ids. The archive is 89 MB and unpacks to 135 MB, against 70 MB and 86 MB
+for int4; without `tied_embedding` it was 128 MB and 250 MB. The export took about a minute
+on the Pi 5.
 
 There is no Windows package yet, and the upstream files are not mirrored in the release, so a
 rebuild depends on Hugging Face.

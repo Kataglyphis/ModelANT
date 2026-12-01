@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://jonasheinle.de">
-    <img src="https://raw.githubusercontent.com/Kataglyphis/ModelANT/develop/images/logo.svg" alt="ModelANT logo: an ant in a detection box labelled ant 0.99" width="200" />
+    <img src="https://raw.githubusercontent.com/Kataglyphis/ModelANT/develop/images/logo.svg" alt="An ant in a detection box labelled ant 0.99" width="200" />
   </a>
 
   <h1>ModelANT</h1>
@@ -54,8 +54,8 @@ docker run --rm -v "$PWD:/workspace" -w /workspace -e MODELANT_WORK=/tmp/work \
 ```
 
 It builds in the family's Linux image, on its pinned CPython, torch and chain-built ONNX Runtime,
-and needs network and a `dist/` the image's uid 1001 can write ([docs/models.md](docs/models.md#building)). A consumer does not build: it pins the release asset's URL
-and SHA-256 in a lock, as
+and needs network and a `dist/` the image's uid 1001 can write ([docs/models.md](docs/models.md#building)).
+A consumer does not build: it pins the release asset's URL and SHA-256 in a lock, as
 [`data-repositories.md` § The lock](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#the-lock)
 describes.
 
@@ -78,8 +78,8 @@ Torch and ONNX Runtime are checked and retained during installation.
 | Comparing a candidate, and smaller input sizes | [docs/models.md](docs/models.md#comparing-a-candidate) |
 | Shared inference tensors, decode rules and model validation | [contracts/README.md](contracts/README.md) |
 | Adding a model | [docs/models.md](docs/models.md#adding-a-model) |
-| Why models live outside the code, and how consumers fetch them | [ANTfrastructure: `data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
-| CI quality reports, strict duplication checks, Ruff/ty and refactor previews | [Shared quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
+| Why models live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
+| Quality reports, Ruff, ty, refactor previews | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
 
 ## Contributing and contact
 

@@ -1,0 +1,18 @@
+# <page> | <metric> | <value>: a value may only fall. verify_doc_prose.py --write lowers the rows.
+AGENTS.md | avg-sentence | 15.3
+AGENTS.md | long-share | 0.0
+AGENTS.md | ids-per-k | 0.0
+AGENTS.md | bold-per-k | 1.0
+AGENTS.md | words | 321
+README.md | avg-sentence | 18.8
+README.md | long-share | 5.0
+README.md | ids-per-k | 0.0
+README.md | bold-per-k | 7.0
+contracts/README.md | avg-sentence | 22.1
+contracts/README.md | long-share | 19.2
+contracts/README.md | ids-per-k | 4.4
+contracts/README.md | bold-per-k | 0.9
+docs/models.md | avg-sentence | 20.9
+docs/models.md | long-share | 12.8
+docs/models.md | ids-per-k | 2.4
+docs/models.md | bold-per-k | 3.7

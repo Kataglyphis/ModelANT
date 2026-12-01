@@ -9,6 +9,7 @@ import json
 import lzma
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,7 @@ import tarfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "contracts" / "text-generation-v1.json"
+TOOL_CONTRACT = ROOT / "contracts" / "tool-calling-v1.json"
 FETCHER = ROOT / "third_party" / "ANTfrastructure" / "linux" / "scripts" / "lib" / "fetch-data-lock.py"
 MAINTAINER = "Kataglyphis <dev@kataglyphis.local>"
 
@@ -168,12 +170,16 @@ def export(src: pathlib.Path, model_dir: pathlib.Path, genai: dict, cache: pathl
             print(f"tied embedding now int8: {tie_quantized_embedding(model_dir)}")
 
 
-def decode(model_dir: pathlib.Path, messages: list, max_new_tokens: int) -> tuple[list[int], str]:
-    """Greedy-decode one chat through the model's own template; the new token ids and their text."""
+def decode(model_dir: pathlib.Path, messages: list, max_new_tokens: int, tools: list | None = None) -> tuple[list[int], str]:
+    """Greedy-decode one chat through the model's own template on the CPU; the new token ids and their text."""
     og = importlib.import_module("onnxruntime_genai")
-    model = og.Model(str(model_dir))
+    config = og.Config(str(model_dir))
+    # The contract runs on the CPU, also for a directory exported for a GPU provider.
+    config.clear_providers()
+    model = og.Model(config)
     tok = og.Tokenizer(model)
-    prompt = tok.apply_chat_template(json.dumps(messages), add_generation_prompt=True)
+    template = {"tools": json.dumps(tools)} if tools else {}
+    prompt = tok.apply_chat_template(json.dumps(messages), add_generation_prompt=True, **template)
     ids = [int(t) for t in tok.encode(prompt)]
     params = og.GeneratorParams(model)
     params.set_search_options(max_length=len(ids) + max_new_tokens, do_sample=False)
@@ -186,11 +192,9 @@ def decode(model_dir: pathlib.Path, messages: list, max_new_tokens: int) -> tupl
     return new, tok.decode(new)
 
 
-def case_problems(case: dict, ids: list[int], text: str) -> list[str]:
-    """Why one decoded case breaks the contract; empty when it holds."""
+def ids_problems(case: dict, ids: list[int]) -> list[str]:
+    """Why the new tokens break a case: none recorded, or others than those recorded."""
     problems = []
-    if case["must_contain"] not in text:
-        problems.append(f"{case['name']}: {text!r} does not contain {case['must_contain']!r}")
     if case["expected_ids"] is None:
         problems.append(f"{case['name']}: no expected_ids recorded; this export produced {json.dumps(ids)}")
     elif case["expected_ids"] != ids:
@@ -198,8 +202,38 @@ def case_problems(case: dict, ids: list[int], text: str) -> list[str]:
     return problems
 
 
-def contract_problems(model_dir: pathlib.Path, contract: dict) -> list[str]:
-    """Run every contract case that names this model directory; a model with no case fails."""
+def case_problems(case: dict, ids: list[int], text: str) -> list[str]:
+    """Why one decoded case breaks the contract; empty when it holds."""
+    problems = []
+    if case["must_contain"] not in text:
+        problems.append(f"{case['name']}: {text!r} does not contain {case['must_contain']!r}")
+    return problems + ids_problems(case, ids)
+
+
+def tool_calls(text: str) -> list:
+    """Every <tool_call>{json}</tool_call> block of a Hermes-style answer, parsed; a block that is no JSON object is None."""
+    calls = []
+    for block in re.findall(r"<tool_call>(.*?)</tool_call>", text, flags=re.S):
+        try:
+            call = json.loads(block)
+        except json.JSONDecodeError:
+            call = None
+        calls.append(call if isinstance(call, dict) else None)
+    return calls
+
+
+def tool_case_problems(case: dict, ids: list[int], text: str) -> list[str]:
+    """Why one decoded tool-calling case breaks its contract: exactly the expected call, parsed, and the recorded ids."""
+    calls = tool_calls(text)
+    want = case["expected_call"]
+    problems = []
+    if calls != [{"name": want["name"], "arguments": want["arguments"]}]:
+        problems.append(f"{case['name']}: {text!r} holds the calls {calls}, the contract expects one {want}")
+    return problems + ids_problems(case, ids)
+
+
+def contract_problems(model_dir: pathlib.Path, contract: dict, tool_contract: dict | None = None) -> list[str]:
+    """Run every text and tool-calling case that names this model directory; a model with no text case fails."""
     cases = [c for c in contract["cases"] if c["model"] == model_dir.name]
     if not cases:
         return [f"{model_dir.name}: no case in {CONTRACT.name}"]
@@ -208,6 +242,10 @@ def contract_problems(model_dir: pathlib.Path, contract: dict) -> list[str]:
         ids, text = decode(model_dir, case["messages"], case["max_new_tokens"])
         print(f"{case['name']}: {text!r} {json.dumps(ids)}")
         problems += case_problems(case, ids, text)
+    for case in [c for c in (tool_contract or {"cases": []})["cases"] if c["model"] == model_dir.name]:
+        ids, text = decode(model_dir, case["messages"], case["max_new_tokens"], case["tools"])
+        print(f"{case['name']}: {text!r} {json.dumps(ids)}")
+        problems += tool_case_problems(case, ids, text)
     return problems
 
 
@@ -265,7 +303,7 @@ def main() -> int:
     src = fetch_upstream(spec, args.work)
     model_dir = args.work / spec["genai"]["directory"]
     export(src, model_dir, spec["genai"], args.work / "builder-cache")
-    problems = contract_problems(model_dir, json.loads(CONTRACT.read_text()))
+    problems = contract_problems(model_dir, json.loads(CONTRACT.read_text()), json.loads(TOOL_CONTRACT.read_text()))
     for problem in problems:
         print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
     if problems:

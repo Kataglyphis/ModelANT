@@ -558,5 +558,45 @@
     "replace": "        pass\n",
     "test": "python3 -I scripts/tests/test_export_genai.py",
     "why": "ORT refuses a graph whose shape record calls the int8 table float."
+  },
+  {
+    "id": "genai.tool-call-must-match",
+    "target": "scripts/export_genai.py",
+    "find": "    if calls != [{\"name\": want[\"name\"], \"arguments\": want[\"arguments\"]}]:",
+    "replace": "    if False:",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "Recorded tokens could encode a wrong or unparseable call; the answer must still hold exactly the expected tool call."
+  },
+  {
+    "id": "genai.tool-case-checks-ids",
+    "target": "scripts/export_genai.py",
+    "find": "    return problems + ids_problems(case, ids)\n\n\ndef contract_problems(",
+    "replace": "    return problems\n\n\ndef contract_problems(",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "A tool-calling case must pin the exact greedy tokens, never pass on the parsed call alone."
+  },
+  {
+    "id": "genai.tool-cases-run",
+    "target": "scripts/export_genai.py",
+    "find": "        problems += tool_case_problems(case, ids, text)",
+    "replace": "        pass",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "A model whose tool-calling case is never decoded would publish without its tool call checked."
+  },
+  {
+    "id": "genai.tools-reach-the-template",
+    "target": "scripts/export_genai.py",
+    "find": "    template = {\"tools\": json.dumps(tools)} if tools else {}",
+    "replace": "    template = {}",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "Without the tools in the chat template the model never sees them, and a tool case decodes a plain chat."
+  },
+  {
+    "id": "genai.contract-on-the-cpu",
+    "target": "scripts/export_genai.py",
+    "find": "    config.clear_providers()\n",
+    "replace": "",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "A CUDA or DirectML export would try its GPU provider, which the release runner lacks, instead of the contract's CPU."
   }
 ]

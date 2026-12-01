@@ -17,6 +17,30 @@
       "max_new_tokens": 8,
       "must_contain": "Paris",
       "expected_ids": [504, 3575, 282, 4649, 314, 7042, 30, 2]
+    },
+    {
+      "name": "capital-of-france",
+      "model": "qwen3_0_6b-cpu",
+      "messages": [{"role": "user", "content": "What is the capital of France? Answer in one word. /no_think"}],
+      "max_new_tokens": 8,
+      "must_contain": "Paris",
+      "expected_ids": [151667, 271, 151668, 271, 59604, 151645]
+    },
+    {
+      "name": "capital-of-france",
+      "model": "qwen3_0_6b-dml",
+      "messages": [{"role": "user", "content": "What is the capital of France? Answer in one word. /no_think"}],
+      "max_new_tokens": 8,
+      "must_contain": "Paris",
+      "expected_ids": [151667, 271, 151668, 271, 59604, 151645]
+    },
+    {
+      "name": "capital-of-france",
+      "model": "qwen3_0_6b-web",
+      "messages": [{"role": "user", "content": "What is the capital of France? Answer in one word. /no_think"}],
+      "max_new_tokens": 8,
+      "must_contain": "Paris",
+      "expected_ids": [151667, 271, 151668, 271, 59604, 151645]
     }
   ]
 }

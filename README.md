@@ -41,8 +41,10 @@ SHA-256, so no model file sits in their git history. Every model's license and i
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `deim_dfine_n_coco` | Apache-2.0 | COCO 80 | 4 M | 7 | 43.0 | 640x640, plain resize | `deim_dfine_n_coco-v2` |
 
-Language models for ONNX Runtime GenAI: `smollm2_135m_instruct` (Apache-2.0, 135 M parameters, int4
-on the CPU) and `smollm2_135m_instruct_web` (int8 for the browser), each with a `.deb` model package ([docs/models.md](docs/models.md#a-language-model)).
+Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` package
+([docs/models.md](docs/models.md#a-language-model)). `smollm2_135m_instruct` is int4 on the CPU.
+`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). Each has an int8
+`_web` variant for the browser.
 
 ## Quick start
 

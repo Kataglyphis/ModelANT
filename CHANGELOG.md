@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Qwen3-0.6B (Apache-2.0), the family's baseline tool-calling model (OmniAccelerANT TP-W6.6, LAI-M4):
+  `qwen3_0_6b` (int4, CPU), `qwen3_0_6b_dml` (int4 for DirectML, built without a GPU) and `qwen3_0_6b_web`
+  (int8 `MatMulInteger` with the tied embedding, ORT Web's CPU build), from revision `c1899de2` with every file's
+  SHA-256. `contracts/tool-calling-v1.json` is new: OpenAI-style function tools go
+  into the chat template, and the greedy answer must hold exactly the expected Hermes `<tool_call>` and the
+  recorded ids. Qwen3-0.6B calls `get_weather` for Paris, not `set_thermostat`, after thinking. Its
+  `text-generation-v1` case uses Qwen3's `/no_think` switch. `export_genai.py` decodes every case on the CPU with
+  the directory's provider cleared, so the DirectML export is checked on the release runner. A CUDA export is
+  not here: for CUDA the builder fuses the Q/K norm into `GroupQueryAttention`, which the CPU cannot run, so no
+  CPU runner can check it. Five `genai.tool-*` and `genai.contract-on-the-cpu` recipes.
+
 - `smollm2_135m_instruct_web`: SmolLM2-135M-Instruct for ORT Web's CPU build (OmniAccelerANT browser port, step 11).
   `export_genai.py` gains `genai.quantize`: from the builder's fp32 export, `quantize_dynamic` turns `MatMul` and
   `Gather` into int8 `MatMulInteger`, which ORT Web's wasm runs with SIMD kernels, where the int4 model's

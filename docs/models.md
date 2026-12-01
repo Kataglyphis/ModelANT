@@ -48,10 +48,21 @@ built by `scripts/export_genai.py`:
   the model directory (the hub fetcher's `--extract`), and `<package>_<release>_all.deb`, which
   installs it to `package.install_dir` with the license and notice as its copyright file.
 
+`contracts/tool-calling-v1.json` adds OpenAI-style function tools to a case. They go into the chat
+template beside the messages. The answer must hold exactly the expected call, read in the case's
+`call_format`, and the new tokens must equal `expected_ids`. A model needs no tool case.
+
+A `-dml` directory is built without a GPU. Its cases run on the CPU, with the directory's provider
+cleared, so a GPU may decode other ids. There is no `-cuda` export yet: for CUDA the builder fuses
+the Q/K norm into `GroupQueryAttention`, which only CUDA and WebGPU run.
+
 | Model | Precision | Archive | Contract case |
 | --- | --- | --- | --- |
 | `smollm2_135m_instruct` | int4, CPU | 70 MB | "The capital of France is Paris." |
 | `smollm2_135m_instruct_web` | int8 `MatMulInteger`, ORT Web's CPU build | 89 MB | "The capital of France is Paris.", the same ids |
+| `qwen3_0_6b` | int4, CPU | 320 MB | "Paris"; a `get_weather` call for Paris |
+| `qwen3_0_6b_dml` | int4, DirectML | 310 MB | the same answers on the CPU, its own ids |
+| `qwen3_0_6b_web` | int8 `MatMulInteger`, ORT Web's CPU build | 405 MB | the same answers, its own ids |
 
 **The web variant.** ORT Web's wasm has no 4-bit GEMM kernel, so its `MatMulNBits` dequantizes the weights on
 every call; the builder's int4 and int8 both export that operator. `genai.quantize` therefore starts from the

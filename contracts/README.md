@@ -138,3 +138,14 @@ remain checksum-pinned release assets. No production backend depends on Python v
 budget, a fact the answer must contain and the token ids the release export produced under
 greedy decoding on the CPU. The export fails a model without a case; consumers can replay the
 cases against their own binding of the same release.
+
+# Tool-calling contract v1
+
+`tool-calling-v1.json` holds tool-calling cases for GenAI model directories. Each case adds
+OpenAI-style function tools, which go into the chat template beside the messages. The answer
+must hold exactly one call, the expected name with the expected arguments, and the token ids the
+release export produced under greedy decoding on the CPU. `call_format` names how a call is
+written; `hermes` is a JSON object with `name` and `arguments` between `<tool_call>` and
+`</tool_call>`. The tool list carries only OpenAI fields; a consumer drops its own flags before
+it renders the template. Qwen3 thinks before it answers: its text case ends with Qwen3's
+`/no_think` switch, and its tool case lets it think.

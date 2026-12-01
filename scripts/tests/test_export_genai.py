@@ -18,6 +18,8 @@ MODELS = Path(__file__).resolve().parents[2] / "models"
 SPEC = json.loads((MODELS / "smollm2_135m_instruct" / "model.json").read_text())
 WEB = json.loads((MODELS / "smollm2_135m_instruct_web" / "model.json").read_text())
 CASE = {"name": "c", "must_contain": "Paris", "expected_ids": [1, 2]}
+TOOL_CASE = {"name": "t", "expected_call": {"name": "get_weather", "arguments": {"city": "Paris"}}, "expected_ids": [1, 2]}
+CALL = '<think>\nweather\n</think>\n\n<tool_call>\n{"name": "get_weather", "arguments": {"city": "Paris"}}\n</tool_call>'
 
 
 class ExportGenaiTests(unittest.TestCase):
@@ -55,11 +57,110 @@ class ExportGenaiTests(unittest.TestCase):
         self.assertEqual(["m-cpu: no case in text-generation-v1.json"],
                          export_genai.contract_problems(self.model, {"cases": [{"model": "other"}]}))
 
+    def test_a_tool_case_holds_only_with_exactly_the_expected_call_and_the_recorded_ids(self):
+        self.assertEqual([], export_genai.tool_case_problems(TOOL_CASE, [1, 2], CALL))
+        self.assertEqual(["t: produced [1, 3], the contract records [1, 2]"], export_genai.tool_case_problems(TOOL_CASE, [1, 3], CALL))
+        for text in ("It is sunny in Paris.", CALL.replace('"Paris"', '"Lyon"'), CALL.replace("get_weather", "set_thermostat"),
+                     CALL + CALL, CALL.replace('{"city"', '{city')):
+            (problem,) = export_genai.tool_case_problems(TOOL_CASE, [1, 2], text)
+            self.assertIn("the contract expects one", problem)
+
+    def test_an_unrecorded_tool_case_fails_and_prints_what_to_record(self):
+        self.assertEqual(["t: no expected_ids recorded; this export produced [7, 8]"],
+                         export_genai.tool_case_problems({**TOOL_CASE, "expected_ids": None}, [7, 8], CALL))
+
+    def test_tool_calls_parses_each_block_and_marks_one_that_is_no_object(self):
+        self.assertEqual([{"name": "get_weather", "arguments": {"city": "Paris"}}, None, None],
+                         export_genai.tool_calls(CALL + "<tool_call>[1]</tool_call><tool_call>{</tool_call>"))
+
+    def test_the_tool_cases_run_with_their_tools_beside_the_text_cases(self):
+        text_case = {"model": "m-cpu", "messages": ["m"], "max_new_tokens": 4, **CASE}
+        tool_case = {"model": "m-cpu", "messages": ["t"], "tools": ["get_weather"], "max_new_tokens": 9, **TOOL_CASE}
+        answers = {None: ([1, 2], "Paris"), ("get_weather",): ([1, 2], CALL)}
+        calls = []
+
+        def decode(model_dir, messages, max_new_tokens, tools=None):
+            calls.append((messages, max_new_tokens, tools))
+            return answers[tuple(tools) if tools else None]
+
+        with mock.patch.object(export_genai, "decode", side_effect=decode):
+            self.assertEqual([], export_genai.contract_problems(self.model, {"cases": [text_case]}, {"cases": [tool_case, {"model": "other"}]}))
+        self.assertEqual([(["m"], 4, None), (["t"], 9, ["get_weather"])], calls)
+        answers[("get_weather",)] = ([1, 2], "It is sunny.")
+        with mock.patch.object(export_genai, "decode", side_effect=decode):
+            (problem,) = export_genai.contract_problems(self.model, {"cases": [text_case]}, {"cases": [tool_case]})
+        self.assertIn("the contract expects one", problem)
+
+    def test_decode_runs_on_the_cpu_and_hands_the_tools_to_the_template(self):
+        seen = {}
+
+        class Config:
+            def __init__(self, path):
+                seen["config"] = path
+
+            def clear_providers(self):
+                seen["cleared"] = True
+
+        class Tokenizer:
+            def __init__(self, model):
+                pass
+
+            def apply_chat_template(self, messages, add_generation_prompt, **template):
+                seen["template"] = template
+                return "prompt"
+
+            def encode(self, prompt):
+                return [5]
+
+            def decode(self, ids):
+                return "text"
+
+        class Generator:
+            def __init__(self, model, params):
+                self.left = 2
+
+            def append_tokens(self, ids):
+                pass
+
+            def is_done(self):
+                return self.left == 0
+
+            def generate_next_token(self):
+                self.left -= 1
+
+            def get_next_tokens(self):
+                return [7]
+
+        og = SimpleNamespace(Config=Config, Model=lambda config: seen.setdefault("model", config), Tokenizer=Tokenizer,
+                             GeneratorParams=lambda model: SimpleNamespace(set_search_options=lambda **o: seen.setdefault("search", o)),
+                             Generator=Generator)
+        with mock.patch.object(export_genai.importlib, "import_module", return_value=og):
+            self.assertEqual(([7, 7], "text"), export_genai.decode(self.model, [], 2, [{"type": "function"}]))
+        self.assertTrue(seen["cleared"], "a GPU export's contract runs on the CPU")
+        self.assertEqual({"tools": '[{"type": "function"}]'}, seen["template"])
+        self.assertEqual({"max_length": 3, "do_sample": False}, seen["search"])
+        with mock.patch.object(export_genai.importlib, "import_module", return_value=og):
+            export_genai.decode(self.model, [], 2)
+        self.assertEqual({}, seen["template"], "a text case sends no tools")
+
+    def test_every_tool_case_names_a_released_model_and_an_openai_function_tool(self):
+        contract = json.loads(export_genai.TOOL_CONTRACT.read_text())
+        directories = {json.loads(p.read_text())["genai"]["directory"] for p in MODELS.glob("*/model.json")
+                       if json.loads(p.read_text()).get("kind") == "text-generation"}
+        self.assertTrue(contract["cases"])
+        for case in contract["cases"]:
+            self.assertIn(case["model"], directories)
+            self.assertEqual("hermes", case["call_format"])
+            self.assertTrue(all(t["type"] == "function" and t["function"]["parameters"]["type"] == "object" for t in case["tools"]))
+            self.assertIn(case["expected_call"]["name"], {t["function"]["name"] for t in case["tools"]})
+
     def test_every_released_model_directory_has_a_case(self):
         contract = json.loads(export_genai.CONTRACT.read_text())
         named = {c["model"] for c in contract["cases"]}
-        self.assertIn(SPEC["genai"]["directory"], named)
-        self.assertIn(WEB["genai"]["directory"], named)
+        for path in MODELS.glob("*/model.json"):
+            spec = json.loads(path.read_text())
+            if spec.get("kind") == "text-generation":
+                self.assertIn(spec["genai"]["directory"], named, spec["name"])
 
     def test_the_web_variant_quantizes_matmul_to_int8_without_matmulnbits(self):
         # ORT Web's wasm has no 4-bit kernel, so the browser's model must come from fp32 weights, not the builder's int4 or int8.

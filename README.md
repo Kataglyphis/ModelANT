@@ -43,7 +43,7 @@ SHA-256, so no model file sits in their git history. Every model's license and i
 
 Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` package
 ([docs/models.md](docs/models.md#a-language-model)). `smollm2_135m_instruct` is int4 on the CPU.
-`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). Each has an int8
+`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). SmolLM2 has an int8
 `_web` variant for the browser.
 
 ## Quick start

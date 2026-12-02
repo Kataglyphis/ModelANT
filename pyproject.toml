@@ -10,7 +10,7 @@ dependencies = [
     "calflops==0.3.2",
     "transformers==5.20.2",
     "gdown==6.4.2",
-    "certifi==2026.10.23",
+    "certifi==2026.11.20",
     "filelock==4.2.4",
     "protobuf==6.33.6",
     "setuptools==84.2.1",

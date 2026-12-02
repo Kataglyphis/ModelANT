@@ -170,20 +170,20 @@ wheels = [
 
 [[package]]
 name = "faster-coco-eval"
-version = "1.8.0"
+version = "1.8.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/11/83/9d978ae1a44f10be232aec200a4b44625c5efaf23c43a8dd9b6e7dfae147/faster_coco_eval-1.8.0.tar.gz", hash = "sha256:0d342e22228a2a41b734694b3b8811888b0b8aeeca34fe86b7455836b62c5a85", size = 133362, upload-time = "2026-08-24T15:13:25.679Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/9f/095c7eaa5aca8f4ef8efb4b399777e68c3281b4ebde4ce3f706ff02b0401/faster_coco_eval-1.8.1.tar.gz", hash = "sha256:973b3ac198fcf49b5643d080f8a1a8b5bbdae706672dabdcd3582cc93f98f1da", size = 140035, upload-time = "2026-11-20T09:50:18.516Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f0/76/6ff247f4273c9e295cf44d039fb119bd51f65a1d86e950c6b575e64c2322/faster_coco_eval-1.8.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:8d6de982f6f381d86f1fb08ff841ec50113c29a32fee03035d234714537f19a6", size = 371042, upload-time = "2026-08-24T15:13:11.848Z" },
-    { url = "https://files.pythonhosted.org/packages/a2/f1/49f6578fe8507167bfddfbaed3bd3b150a4da4c855ccc20bae3f1f2c5f98/faster_coco_eval-1.8.0-cp315-cp315-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:562f21ffeb6f325ef2df21beaac9c7103731cfb7f2718b33d179cd2af0dc93c8", size = 582545, upload-time = "2026-08-24T15:13:13.252Z" },
-    { url = "https://files.pythonhosted.org/packages/20/a7/faa3ef323e677cc491f27dd65c115fa5b12205884e66c517f2dc0b93a6af/faster_coco_eval-1.8.0-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bbd4b21d480b011f018669a1166b3c881310b295bf573abd8f62d976014ca1d7", size = 608326, upload-time = "2026-08-24T15:13:14.713Z" },
-    { url = "https://files.pythonhosted.org/packages/c1/c2/a4bc7408b7fe48e8bcf6b60f4990eca8a6ecf55849674add5c9f044cba50/faster_coco_eval-1.8.0-cp315-cp315-win_amd64.whl", hash = "sha256:dbec4c8b9506927449b2de99e82e0424d00ce6a7a313a3a98e553a02fab63379", size = 578809, upload-time = "2026-08-24T15:13:16.052Z" },
-    { url = "https://files.pythonhosted.org/packages/c0/74/fdc0566e305a07361efab992f5ac06579bb51c1fafd8ba7ca60468093a40/faster_coco_eval-1.8.0-cp315-cp315-win_arm64.whl", hash = "sha256:5014e0a9195d288a367c4592f57d5f99e9b5f363900f058ed3cd66d20de31330", size = 379819, upload-time = "2026-08-24T15:13:17.393Z" },
-    { url = "https://files.pythonhosted.org/packages/58/0a/52c16c9e1ecae04f7f5b77aaece26199aed7733226f70e199d7953560a7f/faster_coco_eval-1.8.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:9e46394f7d05c9f9d212c59ee78ba872455a20a05b3eebf77abfd495123fabd8", size = 391912, upload-time = "2026-08-24T15:13:18.63Z" },
-    { url = "https://files.pythonhosted.org/packages/5b/62/92d56de85dfea1c31461f01be38df6157723e7a06c592f14b2a1146036e8/faster_coco_eval-1.8.0-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f8627826da4c24603b8def0b139d2c12f4e40755ded7417a1ec26d25d2ec4a3d", size = 572196, upload-time = "2026-08-24T15:13:20.086Z" },
-    { url = "https://files.pythonhosted.org/packages/1b/57/95198540ece13e773102131e27e48afcbad16594171e86a2e37511dea3e0/faster_coco_eval-1.8.0-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a07086fd44bc3e210221d478c486fb07705768cf2ab2991f41f4b3219a5d3e9e", size = 603406, upload-time = "2026-08-24T15:13:21.775Z" },
-    { url = "https://files.pythonhosted.org/packages/5e/07/a6941d3d3c34475ffdf28a39ad3949b57f0a85f263a13d45b9b8698bcb76/faster_coco_eval-1.8.0-cp315-cp315t-win_amd64.whl", hash = "sha256:dc05892015663d45ec8e25b2c9d466fc7331db75f20f05494e8c9e12b80dae0b", size = 590282, upload-time = "2026-08-24T15:13:23.271Z" },
-    { url = "https://files.pythonhosted.org/packages/f1/56/be12856d9609c73e694e876cc23e4059c6ad04b583f0eabbce3d0fd59f03/faster_coco_eval-1.8.0-cp315-cp315t-win_arm64.whl", hash = "sha256:f093dcccafe5c456af42e3c2e08c3e71c5f87a3eb4c252c25f8892b058215503", size = 395786, upload-time = "2026-08-24T15:13:24.609Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/73/7fc79f65e84be01f41df69f45a04eee0853cbfb97721afbf55b7b574920a/faster_coco_eval-1.8.1-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:040d89d1c718323fd3d43db847f5c9cc127c2b0d66a4729786c0dd6ebb52f339", size = 367475, upload-time = "2026-11-20T09:50:08.33Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/19/77661dc0366a248b164cdc48ae0d42e98768f68c7fb59d689793caba1e2a/faster_coco_eval-1.8.1-cp315-cp315-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f2ea7227b5f5ea617050ac6068222ae9c6b53d5405335dedc285ad425a7260a8", size = 586790, upload-time = "2026-11-20T09:50:09.314Z" },
+    { url = "https://files.pythonhosted.org/packages/de/bb/6943ce9df473d7cfd3a114fb8559f95d6d4399e8d40e355bc07197b853ce/faster_coco_eval-1.8.1-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:20b5b091d25e35d4680641d8a8475051271ae0a4de71d6b2222674ea1e8a2831", size = 612099, upload-time = "2026-11-20T09:50:10.422Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/17/774032ea9144410633521e61c38460acc7be27ef9d4fc5d587febb71e5c2/faster_coco_eval-1.8.1-cp315-cp315-win_amd64.whl", hash = "sha256:aa2cff2807035f9f2905799782eb90e7324529879d62dae41fb2776878e04be4", size = 583748, upload-time = "2026-11-20T09:50:11.365Z" },
+    { url = "https://files.pythonhosted.org/packages/94/b1/ad42651aaccaaa17a123b933b4061b1cd5b73a6dee8b71cf991807a97c15/faster_coco_eval-1.8.1-cp315-cp315-win_arm64.whl", hash = "sha256:c7b5651b12e4a4b9099dab187e37bd4ebe2ecfdc25925fc622efda3307dc36d8", size = 382929, upload-time = "2026-11-20T09:50:12.379Z" },
+    { url = "https://files.pythonhosted.org/packages/58/80/c57fe7cc3f6b93a2f1dd68601a568e0e29176c4b4062fd5f90a6a2db4ce3/faster_coco_eval-1.8.1-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:e718d2c7cabe99123d9484b2a9ed57904eff13b5f95bc91a9d2acb15d00c4ef9", size = 386899, upload-time = "2026-11-20T09:50:13.341Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/63/e41005e574e413aa09b4d69fe6ee90999e0eed7b9b4a5267887eae128c11/faster_coco_eval-1.8.1-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:895dfea54d6cdd252b5073780e321569e1d27699461ad0459c12c1121aeb29c9", size = 577181, upload-time = "2026-11-20T09:50:14.321Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/55/ba98fcdc24ac297285c708d375b0b125fcb88d245f00a55f3d94d29b1ab2/faster_coco_eval-1.8.1-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b8aba57c108931331d297c0479da662b9ac3dec98a548b1126edbe6a4de2d7bc", size = 608542, upload-time = "2026-11-20T09:50:15.282Z" },
+    { url = "https://files.pythonhosted.org/packages/30/01/ccceb4dad6945488c9fa1b8075bfad95447b3f9cfea0637c1f808bcf92d0/faster_coco_eval-1.8.1-cp315-cp315t-win_amd64.whl", hash = "sha256:d15e6cd2a743e0739a718f963c4c4811f66de791a8a17cf9b4c67b178f702232", size = 597044, upload-time = "2026-11-20T09:50:16.353Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/d1/3c234cc95d17fc42a60796710c27141c5c8711bf22381077734f329efb49/faster_coco_eval-1.8.1-cp315-cp315t-win_arm64.whl", hash = "sha256:fd89bdb55e234be15954de96f6650ecca1ed3c4f431215322d24151e1d36548e", size = 399151, upload-time = "2026-11-20T09:50:17.62Z" },
 ]
 
 [[package]]
@@ -447,7 +447,7 @@ dependencies = [
 requires-dist = [
     { name = "calflops", specifier = "==0.3.2" },
     { name = "certifi", specifier = "==2026.10.23" },
-    { name = "faster-coco-eval", specifier = "==1.8.0" },
+    { name = "faster-coco-eval", specifier = "==1.8.1" },
     { name = "filelock", specifier = "==4.2.4" },
     { name = "gdown", specifier = "==6.4.2" },
     { name = "onnx", specifier = "==1.23.2" },

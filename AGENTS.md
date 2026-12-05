@@ -3,10 +3,8 @@
 Rules for agents and contributors, in the
 [family template](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md).
 
-**Reuse before adding Bash or PowerShell code.** Search this repository and every direct
-submodule, including `third_party/ANTfrastructure`, for an existing implementation. Call or
-extend its canonical owner, passing project-specific values as arguments. New behavior that
-several consumers need goes into one shared owner module. Keep unique product logic here.
+**Reuse before adding Bash or PowerShell code.** Search here and the submodules. Extend the
+owner; pass project values as arguments. Shared behavior goes to one module; product logic stays here.
 
 ## 1. What this project is
 
@@ -31,8 +29,8 @@ Scripts are supported only at the recorded `third_party/ANTfrastructure` gitlink
 
 ## 4. Pitfalls specific to this project
 
-- Models and reference data are checksum-pinned releases; never commit weights. The exports run in
-  the family image, using its chain-built ONNX Runtime.
+- Models and reference data are checksum-pinned releases; never commit weights. Exports run in
+  the family image on its ONNX Runtime.
 - Model source commits and checkpoint hashes need the rebuild and validation in `docs/models.md`;
   Renovate cannot move them. The export environment uses `pyproject.toml` and `uv.lock`. Image
   packages and matching constraints must satisfy the shared overlay check before installation, and
@@ -64,6 +62,7 @@ bash scripts/renovate-local.sh        # what is behind; --apply moves it through
 | `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
 | `submodule-pins.yml`, `renovate-entrypoint.yml` | Pin suite; Renovate check |
+| `docs.yml` | The site (hub `docs-pages.yml`) |
 
 ## 6. Docs owned by this repo
 
@@ -72,5 +71,6 @@ bash scripts/renovate-local.sh        # what is behind; --apply moves it through
 | `README.md`, `docs/models.md` | The front page; building, releasing, comparing and adding a model |
 | `contracts/README.md` | The shared tensors, decode rules and validation |
 | `BACKLOG.md`, `CHANGELOG.md` | Open work; what changed |
+| [The site](https://kataglyphis.github.io/ModelANT/) | Built from these |
 
 A behaviour change updates these in the same commit.

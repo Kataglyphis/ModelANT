@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A docs site on GitHub Pages, `kataglyphis.github.io/ModelANT`: `docs.yml` calls the hub's `docs-pages.yml`
+  with `builder: markdown`, which renders the README, `docs/` and `contracts/` in the family theme. The
+  README links it and has its badge; `.docs-markdown/`, the local build, is ignored.
 - `AGENTS.md` takes the family template's six sections; its rules are unchanged, now one bullet each
   under the pitfalls. The hub's `agents-drift` gate is on, with the README as the docs index in
   `quality-report.toml`. The words census row rises from 321 to 549, the owner-directed exception for the

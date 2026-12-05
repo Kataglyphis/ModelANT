@@ -10,7 +10,7 @@
 
 <!-- readme-badges:start -->
 <table align="center">
-<tr><td align="right"><b>Build</b></td><td><a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/check.yml"><img alt="Check" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/check.yml?branch=develop&amp;label=Check&amp;style=flat-square"></a></td></tr>
+<tr><td align="right"><b>Build</b></td><td><a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/docs.yml"><img alt="Docs" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/docs.yml?branch=develop&amp;label=Docs&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/check.yml"><img alt="Check" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/check.yml?branch=develop&amp;label=Check&amp;style=flat-square"></a></td></tr>
 <tr><td align="right"><b>Release</b></td><td><a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/release.yml"><img alt="Release" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/release.yml?branch=develop&amp;label=Release&amp;style=flat-square"></a></td></tr>
 <tr><td align="right"><b>Quality</b></td><td><a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/submodule-pins.yml"><img alt="Submodule pins" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/submodule-pins.yml?branch=develop&amp;label=Submodule%20pins&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/code-quality-report.yml"><img alt="Code quality" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/code-quality-report.yml?branch=develop&amp;label=Code%20quality&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/mutation-gates.yml"><img alt="Mutation gates" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/mutation-gates.yml?branch=develop&amp;label=Mutation%20gates&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/python-static.yml"><img alt="Python static" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/python-static.yml?branch=develop&amp;label=Python%20static&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/lint-gates.yml"><img alt="Quality gates" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/lint-gates.yml?branch=develop&amp;label=Quality%20gates&amp;style=flat-square"></a></td></tr>
 <tr><td align="right"><b>Security</b></td><td><a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/security-audit.yml"><img alt="Security audit" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/security-audit.yml?branch=develop&amp;label=Security%20audit&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/ModelANT/actions/workflows/renovate-entrypoint.yml"><img alt="Renovate" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/ModelANT/renovate-entrypoint.yml?branch=develop&amp;label=Renovate&amp;style=flat-square"></a></td></tr>
@@ -19,7 +19,7 @@
 </table>
 <!-- readme-badges:end -->
 
-[**Releases**](https://github.com/Kataglyphis/ModelANT/releases)
+[**Docs site**](https://kataglyphis.github.io/ModelANT/) · [Releases](https://github.com/Kataglyphis/ModelANT/releases)
 
 The Kataglyphis family's machine-learning models, kept apart from the code that runs them. Each
 model is built here from its pinned upstream source and published as a GitHub release; the code
@@ -72,6 +72,7 @@ Torch and ONNX Runtime are checked and retained during installation.
 
 | Topic | Read |
 | --- | --- |
+| This README and docs/ as a site | [kataglyphis.github.io/ModelANT](https://kataglyphis.github.io/ModelANT/) |
 | Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
 | What a model looks like, and how it ran on the cameras | [docs/models.md](docs/models.md#what-a-model-looks-like) |
 | Updating dependencies | [docs/models.md](docs/models.md#dependency-updates) |

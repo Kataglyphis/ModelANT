@@ -1,7 +1,7 @@
 # Repo specifics for the hub's quality-report.sh and agents-drift gate.
 schema_version = 1
 
-# No docs site: the README is the index, and it links every docs/ page.
+# The site is the hub's markdown builder: every tracked Markdown page, the README its index, which links every docs/ page.
 [docs]
 build_list = "README.md"
 source = "docs"

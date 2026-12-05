@@ -72,7 +72,7 @@ Torch and ONNX Runtime are checked and retained during installation.
 
 | Topic | Read |
 | --- | --- |
-| Shared Bash and PowerShell reuse rules | [AGENTS.md](AGENTS.md) |
+| Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
 | What a model looks like, and how it ran on the cameras | [docs/models.md](docs/models.md#what-a-model-looks-like) |
 | Updating dependencies | [docs/models.md](docs/models.md#dependency-updates) |
 | Building a model in the image | [docs/models.md](docs/models.md#building) |
@@ -82,6 +82,7 @@ Torch and ONNX Runtime are checked and retained during installation.
 | Adding a model | [docs/models.md](docs/models.md#adding-a-model) |
 | Why models live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
 | Quality reports, Ruff, ty, refactor previews | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
+| Known work; changes | [BACKLOG.md](BACKLOG.md), [CHANGELOG.md](CHANGELOG.md) |
 
 ## Contributing and contact
 

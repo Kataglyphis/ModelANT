@@ -1,0 +1,7 @@
+# Repo specifics for the hub's quality-report.sh and agents-drift gate.
+schema_version = 1
+
+# No docs site: the README is the index, and it links every docs/ page.
+[docs]
+build_list = "README.md"
+source = "docs"

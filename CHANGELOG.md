@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `AGENTS.md` takes the family template's six sections; its rules are unchanged, now one bullet each
+  under the pitfalls. The hub's `agents-drift` gate is on, with the README as the docs index in
+  `quality-report.toml`. The words census row rises from 321 to 549, the owner-directed exception for the
+  template. `BACKLOG.md` joins the layout, and the README links it and the changelog.
 - Qwen3-0.6B (Apache-2.0), the family's baseline tool-calling model (OmniAccelerANT TP-W6.6, LAI-M4): `qwen3_0_6b`
   (int4, CPU) and `qwen3_0_6b_dml` (int4 for DirectML, built without a GPU), from revision `c1899de2` with every
   file's SHA-256. `contracts/tool-calling-v1.json` is new: OpenAI-style function tools go into the chat template,

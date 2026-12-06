@@ -50,6 +50,8 @@ Scripts are supported only at the recorded `third_party/ANTfrastructure` gitlink
 
 ## 5. Build, run, test
 
+Prefer local runs: [how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/consumer-image-contract.md#run-it-locally-first).
+
 ```bash
 git submodule update --init
 bash scripts/check.sh                 # metadata and numerical regression tests, in the family image

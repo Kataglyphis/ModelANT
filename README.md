@@ -22,7 +22,10 @@
 [**Docs site**](https://kataglyphis.github.io/ModelANT/) · [Releases](https://github.com/Kataglyphis/ModelANT/releases)
 
 The Kataglyphis family's machine-learning models, kept apart from the code that runs them. Each
-model is built here from its pinned upstream source and published as a GitHub release. The code repositories (OmniAccelerANT, OxidANT, AccelerANTgine, OrchestrANT) fetch it by URL and check its SHA-256. No model file sits in their git history. Every model's license and its obligations are on record.
+model is built here from its pinned upstream source and published as a GitHub release. The code
+repositories (OmniAccelerANT, OxidANT, AccelerANTgine, OrchestrANT) fetch it by URL and check its
+SHA-256. No model file sits in their git history. Every model's license and its obligations are on
+record.
 
 ## Highlights
 
@@ -42,7 +45,9 @@ docker run --rm -v "$PWD:/workspace" -w /workspace -e MODELANT_WORK=/tmp/work \
   ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest bash scripts/build.sh deim_dfine_n_coco dist
 ```
 
-It builds in the family's Linux image, on its pinned CPython, torch and chain-built ONNX Runtime. It needs network and a `dist/` the image's uid 1001 can write ([docs/models.md](docs/models.md#building)).
+It builds in the family's Linux image, on its pinned CPython, torch and chain-built ONNX Runtime. It
+needs network and a `dist/` the image's uid 1001 can write
+([docs/models.md](docs/models.md#building)).
 A consumer does not build: it pins the release asset's URL and SHA-256 in a lock, as
 [`data-repositories.md` § The lock](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#the-lock)
 describes.

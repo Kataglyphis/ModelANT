@@ -22,9 +22,7 @@
 [**Docs site**](https://kataglyphis.github.io/ModelANT/) · [Releases](https://github.com/Kataglyphis/ModelANT/releases)
 
 The Kataglyphis family's machine-learning models, kept apart from the code that runs them. Each
-model is built here from its pinned upstream source and published as a GitHub release; the code
-repositories (OmniAccelerANT, OxidANT, AccelerANTgine, OrchestrANT) fetch it by URL and check its
-SHA-256, so no model file sits in their git history. Every model's license and its obligations are on record.
+model is built here from its pinned upstream source and published as a GitHub release. The code repositories (OmniAccelerANT, OxidANT, AccelerANTgine, OrchestrANT) fetch it by URL and check its SHA-256. No model file sits in their git history. Every model's license and its obligations are on record.
 
 ## Highlights
 
@@ -35,17 +33,6 @@ SHA-256, so no model file sits in their git history. Every model's license and i
 - **One output layout**: `[1, 300, 6]` boxes, score and COCO class; the ONNX metadata names it and the preprocessing.
 - **Compared on real camera pictures** before a model replaces another (`scripts/compare.py`).
 
-## The models
-
-| Model | License | Classes | Params | GFLOPs | COCO AP | Input | Release |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `deim_dfine_n_coco` | Apache-2.0 | COCO 80 | 4 M | 7 | 43.0 | 640x640, plain resize | `deim_dfine_n_coco-v2` |
-
-Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` package
-([docs/models.md](docs/models.md#a-language-model)). `smollm2_135m_instruct` is int4 on the CPU.
-`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). SmolLM2 has an int8
-`_web` variant for the browser.
-
 ## Quick start
 
 ```bash
@@ -55,8 +42,7 @@ docker run --rm -v "$PWD:/workspace" -w /workspace -e MODELANT_WORK=/tmp/work \
   ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest bash scripts/build.sh deim_dfine_n_coco dist
 ```
 
-It builds in the family's Linux image, on its pinned CPython, torch and chain-built ONNX Runtime,
-and needs network and a `dist/` the image's uid 1001 can write ([docs/models.md](docs/models.md#building)).
+It builds in the family's Linux image, on its pinned CPython, torch and chain-built ONNX Runtime. It needs network and a `dist/` the image's uid 1001 can write ([docs/models.md](docs/models.md#building)).
 A consumer does not build: it pins the release asset's URL and SHA-256 in a lock, as
 [`data-repositories.md` § The lock](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#the-lock)
 describes.
@@ -72,6 +58,7 @@ Torch and ONNX Runtime are checked and retained during installation.
 
 | Topic | Read |
 | --- | --- |
+| The models, their licenses and releases | [docs/models.md](docs/models.md#the-models) |
 | This README and docs/ as a site | [kataglyphis.github.io/ModelANT](https://kataglyphis.github.io/ModelANT/) |
 | Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
 | What a model looks like, and how it ran on the cameras | [docs/models.md](docs/models.md#what-a-model-looks-like) |

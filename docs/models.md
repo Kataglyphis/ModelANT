@@ -5,6 +5,17 @@ What a consumer does with a release (the lock, the cache, the checks) is the fam
 ANTfrastructure's
 [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md).
 
+## The models
+
+| Model | License | Classes | Params | GFLOPs | COCO AP | Input | Release |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `deim_dfine_n_coco` | Apache-2.0 | COCO 80 | 4 M | 7 | 43.0 | 640x640, plain resize | `deim_dfine_n_coco-v2` |
+
+Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` package
+([A language model](#a-language-model)). `smollm2_135m_instruct` is int4 on the CPU.
+`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). SmolLM2 has an int8
+`_web` variant for the browser.
+
 ## What a model looks like
 
 `models/<name>/model.json` pins the upstream repository and commit, its config, and the checkpoint

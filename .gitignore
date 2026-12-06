@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 
 /logs/
+
+# The markdown docs builder (bash third_party/ANTfrastructure/linux/scripts/build-markdown-site.sh)
+.docs-markdown/

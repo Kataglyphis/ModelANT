@@ -6,7 +6,7 @@ dependencies = [
     "onnx==1.23.2",
     "onnx-ir==1.1.0",
     "faster-coco-eval==1.8.1",
-    "tensorboard==2.21.0",
+    "tensorboard==2.22.0",
     "calflops==0.3.2",
     "transformers==5.27.0",
     "gdown==6.5.2",

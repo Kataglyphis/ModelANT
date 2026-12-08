@@ -9,7 +9,7 @@ dependencies = [
     "tensorboard==2.21.0",
     "calflops==0.3.2",
     "transformers==5.27.0",
-    "gdown==6.4.2",
+    "gdown==6.5.2",
     "certifi==2026.10.23",
     "filelock==4.2.4",
     "protobuf==6.33.6",

@@ -4,7 +4,7 @@ version = "0.0.0"
 requires-python = ">=3.15"
 dependencies = [
     "onnx==1.23.2",
-    "onnx-ir==1.1.0",
+    "onnx-ir==1.2.0",
     "faster-coco-eval==1.8.1",
     "tensorboard==2.22.0",
     "calflops==0.3.2",

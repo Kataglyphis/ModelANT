@@ -34,10 +34,6 @@ cases for Python, Rust and C++ tests, including padded frames and rounded letter
 It also lists both metadata keys with their allowed values and fixes, with row-to-detection
 cases, how a detector decodes the output; `check.sh` fails a `model.json` that names another value.
 
-On the Raspberry Pi 5 (2 threads, ONNX Runtime CPU), measured 2026-10-14 against YOLO26n on 12
-arrival pictures of three real cat cameras: about 260 ms a run against 190 ms, and a cat found
-more often and more surely (0.42 -> 0.63; a lying cat YOLO26n missed was found at 0.64).
-
 ## A language model
 
 A model with `"kind": "text-generation"` in `model.json` is a directory for ONNX Runtime GenAI,
@@ -78,27 +74,17 @@ that overflow, the model no longer answered the capital case.
 | `qwen3_0_6b` | int4, CPU | 320 MB | "Paris"; a `get_weather` call for Paris |
 | `qwen3_0_6b_dml` | int4, DirectML | 310 MB | the same answers on the CPU, its own ids |
 
-**The web variant.** ORT Web's wasm has no 4-bit GEMM kernel, so its `MatMulNBits` dequantizes the weights on
+### The web variant
+
+ORT Web's wasm has no 4-bit GEMM kernel, so its `MatMulNBits` dequantizes the weights on
 every call; the builder's int4 and int8 both export that operator. `genai.quantize` therefore starts from the
 builder's fp32 export and runs `onnxruntime.quantization.quantize_dynamic` over `MatMul` and `Gather`, with
 `QInt8` weights and per-tensor scales. The result is `MatMulInteger` with dynamically quantized activations, which
 the wasm runs with SIMD kernels. SmolLM2 ties its embedding to `lm_head`, and the export keeps that table as one
 fp32 initializer of 113 MB, which the embedding's `Gather` reads through a `Transpose`. `tied_embedding` points that
 `Transpose` at the int8 copy the quantizer made for `lm_head` and dequantizes the gathered rows with its scale, so
-the fp32 table leaves the archive. Native GenAI decodes the result to the same contract ids as the int4 model.
-Measured on a
-Pi 5 in Chrome 157 on ORT Web 1.31.1's CPU build, 8 new tokens after the 42-token contract prompt:
-
-| Variant | Threads | First token | Decode |
-| --- | --- | --- | --- |
-| `smollm2_135m_instruct-cpu`, int4 | 2 | 1.1 s | 2.3 tokens/s |
-| `smollm2_135m_instruct-web`, int8 | 1 | 1.2 s | 7.1 tokens/s |
-| `smollm2_135m_instruct-web`, int8 | 2 | 0.8 s | 12.2 tokens/s |
-| `smollm2_135m_instruct-web`, int8 | 4 | 0.9 s | 8.0 tokens/s |
-
-Every run decoded the contract's exact ids. The archive is 89 MB and unpacks to 135 MB, against 70 MB and 86 MB
-for int4; without `tied_embedding` it was 128 MB and 250 MB. The export took about a minute
-on the Pi 5.
+the fp32 table leaves the archive. Native GenAI decodes the result to the same contract ids as the int4 model. In the browser it decodes
+about five times faster than int4, fastest with two threads.
 
 There is no Windows package yet, and the upstream files are not mirrored in the release, so a
 rebuild depends on Hugging Face.
@@ -106,7 +92,7 @@ rebuild depends on Hugging Face.
 ## Building
 
 `scripts/build.sh` runs in the family's Linux image, on its pinned CPython and the torch,
-torchvision and chain-built ONNX Runtime of its `/opt/venv`; anywhere else it stops, since ONNX
+torchvision and chain-built ONNX Runtime of its `/opt/venv`. Anywhere else it stops, since ONNX
 Runtime would then come from PyPI. `pyproject.toml` declares the export dependencies and `uv.lock`
 locks their versions and hashes. Each build creates a fresh overlay venv that sees `/opt/venv`
 behind its own packages. The shared overlay helper validates the image versions against the lock,
@@ -131,21 +117,16 @@ docker run --rm -v "$PWD:/workspace" -w /workspace -e MODELANT_WORK=/tmp/work \
 
 `build.sh` and `check.sh` source the hub from `third_party/ANTfrastructure`, so clone with
 `--recurse-submodules`, or run `git submodule update --init third_party/ANTfrastructure` first.
-The image runs as uid 1001, which must be able to write `dist/`. Measured 2026-10-20 in that day's
-`:latest` (Python 3.14.4, torch 2.14.1+cpu, ONNX Runtime 1.30.0): 58 s, and all five files match
-`deim_dfine_n_coco-v1`'s `SHA256SUMS` byte for byte. That was before the export wrote the box
-integral for DirectML; v1 returns no detection on AMD GPUs, so new consumers pin v2.
+The image runs as uid 1001, which must be able to write `dist/`. A consumer pins
+`deim_dfine_n_coco-v2` or later: v1 returns no detection on AMD GPUs, because its export lacks the box
+integral DirectML needs.
 
 `scripts/check.sh` is the push check (`check.yml`), in the same image (the `docker run` above with
 `bash scripts/check.sh`): every model has its spec, licence and notice, the Python regression
 tests use the image's pinned CPython, and a fresh overlay is installed and checked against the
 image and its ORT wheel store. It resolves that interpreter
-with ANTfrastructure's `ci_image_python_require` and still requires the image's
-`PYTHON_MAJOR_MINOR` marker, so a host Python cannot pass. The separate `lint-gates.yml` workflow
-checks all tracked shell scripts with ANTfrastructure's pinned ShellCheck and warning ratchet on
-every push and pull request. It also fails on duplicated tracked blocks; this repository needs no
-duplication exceptions. Before adding Bash or PowerShell behavior, search this repository and
-direct submodules for a shared implementation; [AGENTS.md](../AGENTS.md) names the reuse rule.
+with ANTfrastructure's `ci_image_python_require` and requires the image's `PYTHON_MAJOR_MINOR`
+marker, so a host Python cannot pass.
 
 ## Dependency updates
 
@@ -168,8 +149,8 @@ git tag <name>-v<N> && git push origin <name>-v<N>                     # CI buil
 gh workflow run release.yml --ref develop -f model=deim_dfine_n_coco   # the same build as an artifact, no release
 ```
 
-`N` is one above the model's last tag (`git tag -l '<name>-v*'`). The README's Release column and
-the consumers' locks then move to the new release.
+`N` is one above the model's last tag (`git tag -l '<name>-v*'`). The Release column of
+[The models](#the-models) and the consumers' locks then move to the new release.
 
 The release carries `<name>.onnx`, `<name>.LICENSE` and `<name>.NOTICE` (ship both with the
 model), `<name>.model.json`, the upstream checkpoint it came from (a mirror, so a rebuild does not
@@ -193,23 +174,14 @@ model's own preprocessing (`kataglyphis.preprocess`; a model without it is lette
 input size it was exported for.
 
 `export_deim.py --size 480` (or 320) exports the same checkpoint at a smaller input; the anchors
-and position embeddings the checkpoint saved for 640 are rebuilt for it. Measured 2026-10-15 on 11
-real arrival pictures of three cameras, on a Pi 5 at the cameras' 0.25 threshold:
-
-| Input | Cat found in | Time a run |
-| --- | --- | --- |
-| 640 | 6 | 273 ms |
-| 480 | 4 | 171 ms |
-| 320 | 1 | 97 ms |
-
-480 lost both small cats at a picture's edge, and two others fell from 0.86 and 0.63 to 0.40 and
-0.35. The release stays at 640.
+and position embeddings the checkpoint saved for 640 are rebuilt for it. The release stays at 640:
+on real camera pictures the smaller inputs ran faster but lost small cats at a picture's edge.
 
 ## Adding a model
 
 A model belongs here when its code **and** its weights are under a permissive license (Apache-2.0,
 MIT, BSD-2-Clause, BSD-3-Clause) and its training data allows it, or under one of the two community
-licenses the owner approved on 2026-10-30: `LicenseRef-Llama-Community` and `LicenseRef-Gemma`.
+licenses the owner approved: `LicenseRef-Llama-Community` and `LicenseRef-Gemma`.
 Ultralytics' YOLO models (AGPL-3.0) do not qualify.
 
 A community license adds `license_obligations` to `model.json`: what every release and consumer
@@ -226,7 +198,7 @@ models exclude users resident in the EU, so none is added. `scripts/license_poli
    the metadata (`scripts/export_deim.py` is the DEIM one).
 3. Compare it (above), then tag `<name>-v1`; the consumers move their lock files to the release's
    SHA-256.
-4. Add it to the README's table of models.
+4. Add it to the table in [The models](#the-models).
 
 ## Using one
 

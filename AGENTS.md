@@ -1,78 +1,75 @@
 # AGENTS.md — ModelANT
 
-Rules for agents and contributors, in the
-[family template](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md).
-
-**Reuse before adding Bash or PowerShell code.** Search here and the submodules. Extend the
-owner; pass project values as arguments. Shared behavior goes to one module; product logic stays here.
+Rules for agents and contributors. The
+[family rules](third_party/ANTfrastructure/AGENTS.md#rules-for-every-family-repository) apply too:
+reuse the hub before writing a helper, comment only the why, search with `rg`, and open a pull request
+against `develop`.
 
 ## 1. What this project is
 
+The family's ML models, kept out of the code. Each model is built from a pinned upstream source in the
+family image and released as `<name>-v<N>`. Consumers pin the asset's URL and SHA-256 in a lock.
+
 | Path | What lives there |
 | --- | --- |
-| `models/<name>/` | One model's pinned upstream, export recipe and metadata; a release each |
-| `contracts/` | The inference, text-generation and tool-calling contracts native consumers test against |
-| `scripts/` | `build.sh`, `check.sh`, the exporters and validators; `tests/` |
+| `models/<name>/` | One model: `model.json` (upstream, commit, checkpoint SHA-256), `LICENSE`, `NOTICE` |
+| `contracts/` | The contracts the code repositories test against |
+| `scripts/` | The build, check, export, validation and comparison scripts; their tests in `scripts/tests/` |
 | `third_party/ANTfrastructure/` | The hub |
 
 ## 2. What ANTfrastructure owns — links only
 
 | Topic | Where |
 | --- | --- |
-| Every topic, by owning page | [`INDEX.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/INDEX.md) |
-| Data repositories | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
+| Which page owns a topic | [`INDEX.md`](third_party/ANTfrastructure/docs/INDEX.md) |
+| Data repositories and the consumers' lock | [`data-repositories.md`](third_party/ANTfrastructure/docs/data-repositories.md) |
+| Renovate and dependency updates | [`dependency-updates.md`](third_party/ANTfrastructure/docs/dependency-updates.md) |
 
 ## 3. Critical invariant: submodule pins
 
-Scripts are supported only at the recorded `third_party/ANTfrastructure` gitlink;
-`git submodule update --init` restores it and `submodule-pins.yml` checks it.
+The scripts source the hub at the recorded `third_party/ANTfrastructure` gitlink.
+`git submodule update --init` restores it, and `submodule-pins.yml` checks it.
 
 ## 4. Pitfalls specific to this project
 
-- Models and reference data are checksum-pinned releases; never commit weights. Exports run in
-  the family image on its ONNX Runtime.
-- Model source commits and checkpoint hashes need the rebuild and validation in `docs/models.md`;
-  Renovate cannot move them. The export environment uses `pyproject.toml` and `uv.lock`. Image
-  packages and matching constraints must satisfy the shared overlay check before installation, and
-  the ORT census runs on both sides.
-- `contracts/inference-v1.json` is shared with native consumer tests. Change its version when
-  changing existing cases or their semantics; new cases may be appended. A decode case is published
-  with its digest in `scripts/decode_contract.py`: changing one fails `check.sh` and needs a new
-  schema version.
-- The exporter must check a real positive fixture, a blank frame, finite outputs, exact confident
-  classes and separate confidence and coordinate tolerances.
-- `contracts/text-generation-v1.json` holds the greedy token ids of every GenAI model directory. A
-  new GenAI model needs a case there, and recording its ids is a reviewed commit.
-- A release includes the deterministic contract archive and its licences in `SHA256SUMS`. The
-  archive includes the project LICENSE and NOTICE and the fixture notices; the shared package
-  verifier checks it before publication. The mutation workflow proves that the licence is packed
-  and that a failed verification cannot publish a replacement.
+- Never commit weights or camera pictures. Weights ship only in releases.
+- Build and check only in the family image: ONNX Runtime must be the chain build
+  ([building](docs/models.md#building)).
+- An upstream commit or checkpoint hash moves only with a rebuild and the full check
+  ([dependency updates](docs/models.md#dependency-updates)).
+- `contracts/inference-v1.json` is shared: append cases freely, but changing a case or its meaning
+  needs a new contract version. `check.sh` fails a changed decode case.
+- A new GenAI model needs a case in `contracts/text-generation-v1.json`; recording its ids is a
+  reviewed commit.
+- `scripts/license_policy.py` decides which licences may join
+  ([adding a model](docs/models.md#adding-a-model)).
+- Keep the exporter's checks as strict as they are.
 
 ## 5. Build, run, test
 
-Prefer local runs: [how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/consumer-image-contract.md#run-it-locally-first).
+Run checks locally in the family image first
+([how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/consumer-image-contract.md#run-it-locally-first)).
+The README's quick start shows the image command.
 
-```bash
-git submodule update --init
-bash scripts/check.sh                 # metadata and numerical regression tests, in the family image
-bash scripts/renovate-local.sh        # what is behind; --apply moves it through the hub
-```
+| Task | Command | Runs in |
+| --- | --- | --- |
+| Check every model and the tests | `bash scripts/check.sh` | CI image |
+| Build one model | `bash scripts/build.sh deim_dfine_n_coco dist` | CI image |
+| Compare a candidate | `python3 scripts/compare.py --model old.onnx --model new.onnx --class 15 pictures/*.jpg` | CI image |
+| Release a model | `git tag <name>-v<N> && git push origin <name>-v<N>` | host |
+| Lint gates | `bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh . --ratchets --agents-drift` | host |
 
 | Workflow | What it runs |
 | --- | --- |
-| `check.yml`, `release.yml` | `check.sh`; a `<name>-v<N>` tag built and released |
+| `check.yml`, `release.yml` | `check.sh`; a pushed tag built and released |
 | `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
-| `submodule-pins.yml`, `renovate-entrypoint.yml` | Pin suite; Renovate check |
-| `docs.yml` | The site (hub `docs-pages.yml`) |
+| `submodule-pins.yml`, `renovate-entrypoint.yml` | The pin suite; the Renovate config check |
+| `docs.yml` | The site |
 
 ## 6. Docs owned by this repo
 
-| Doc | Holds |
-| --- | --- |
-| `README.md`, `docs/models.md` | The front page; building, releasing, comparing and adding a model |
-| `contracts/README.md` | The shared tensors, decode rules and validation |
-| `BACKLOG.md`, `CHANGELOG.md` | Open work; what changed |
-| [The site](https://kataglyphis.github.io/ModelANT/) | Built from these |
-
-A behaviour change updates these in the same commit.
+`README.md` is the front page; `docs/models.md` builds, releases, compares and adds a model;
+`contracts/README.md` holds the shared tensors and decode rules. The
+[site](https://kataglyphis.github.io/ModelANT/) is built from them. A behaviour change updates its doc
+in the same commit.

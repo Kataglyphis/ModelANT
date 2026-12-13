@@ -1,7 +1,7 @@
 # AGENTS.md — ModelANT
 
 Rules for agents and contributors. The
-[family rules](third_party/ANTfrastructure/AGENTS.md#rules-for-every-family-repository) apply too:
+[family rules](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/AGENTS.md#rules-for-every-family-repository) apply too:
 reuse the hub before writing a helper, comment only the why, search with `rg`, and open a pull request
 against `develop`.
 
@@ -21,9 +21,9 @@ family image and released as `<name>-v<N>`. Consumers pin the asset's URL and SH
 
 | Topic | Where |
 | --- | --- |
-| Which page owns a topic | [`INDEX.md`](third_party/ANTfrastructure/docs/INDEX.md) |
-| Data repositories and the consumers' lock | [`data-repositories.md`](third_party/ANTfrastructure/docs/data-repositories.md) |
-| Renovate and dependency updates | [`dependency-updates.md`](third_party/ANTfrastructure/docs/dependency-updates.md) |
+| Which page owns a topic | [`INDEX.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/INDEX.md) |
+| Data repositories and the consumers' lock | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
+| Renovate and dependency updates | [`dependency-updates.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/dependency-updates.md) |
 
 ## 3. Critical invariant: submodule pins
 

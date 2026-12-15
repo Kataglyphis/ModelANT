@@ -8,7 +8,7 @@ dependencies = [
     "faster-coco-eval==1.8.1",
     "tensorboard==2.22.0",
     "calflops==0.3.2",
-    "transformers==5.27.0",
+    "transformers==5.27.1",
     "gdown==6.5.2",
     "certifi==2026.10.23",
     "filelock==4.2.4",

@@ -29,8 +29,7 @@ not calls into a second implementation of their algorithm. Alpha is ignored, pad
    `[0, width]`, y into `[0, height]`.
 
 The threshold is each case's `score_threshold`; the cases fix no default. The detectors share
-one default when a caller names none: **0.25**, the value measured at the cameras (owner
-decision 2026-11-13, hub BACKLOG CON235). ObservANT, OxidANT's `KATAGLYPHIS_SCORE_THRESHOLD`,
+one default when a caller names none: **0.25**, the value measured at the cameras. ObservANT, OxidANT's `KATAGLYPHIS_SCORE_THRESHOLD`,
 AccelerANTgine's `YoloConfig` and OrchestrANT's `yolo-monitor --conf` all start from it.
 
 | Case | Rule | Holds |
@@ -65,8 +64,7 @@ a changed or missing case fails `check.sh`, and a new case is appended with its 
 
 ## Full-size frames by digest
 
-`digest_cases` holds four frames at full size, which the small cases above cannot (hub BACKLOG
-CON288 (e)): a 2304x1296 RGB frame stretched and letterboxed to 640x640, a frame 1279 pixels wide
+`digest_cases` holds four frames at full size, which the small cases above cannot hold: a 2304x1296 RGB frame stretched and letterboxed to 640x640, a frame 1279 pixels wide
 whose rows are padded to 3840 bytes, and an RGBA frame 64 bytes into its buffer. A consumer builds
 the frame as `digest_cases.frame` says, byte by byte from x, y and the channel, with 171 in every
 padding and offset byte, runs its production preprocessing, and compares the SHA-256 of the NCHW
@@ -78,7 +76,7 @@ each frame and matches its digest through `compare.prepare`.
 
 ## Raw heads
 
-`raw_decode` fixes the two raw layouts the family keeps (owner decision D6, 2026-11-21):
+`raw_decode` fixes the two raw layouts the family keeps:
 `cxcywh_objectness_scores`, rows of cx, cy, w, h, objectness and a score per class, and
 `cxcywh_scores_by_anchor`, a `[4 + classes, anchors]` matrix whose columns are the candidates.
 Its five rules: a candidate scores its objectness times its best class score, or its best class

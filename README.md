@@ -52,30 +52,18 @@ A consumer does not build: it pins the release asset's URL and SHA-256 in a lock
 [`data-repositories.md` § The lock](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#the-lock)
 describes.
 
-To refresh this repo's Python, workflow and submodule dependencies from Linux or WSL, run
-`bash scripts/renovate-local.sh --apply`; it initializes a missing pinned hub. For a report or
-`--apply --dry-run`, first initialize the hub or use an existing checkout. The upstream model
-commit and checkpoint hash require separate validation in [docs/models.md](docs/models.md#dependency-updates).
-Python export dependencies are declared in `pyproject.toml` and locked in `uv.lock`; the image's
-Torch and ONNX Runtime are checked and retained during installation.
-
 ## Documentation
 
 | Topic | Read |
 | --- | --- |
-| The models, their licenses and releases | [docs/models.md](docs/models.md#the-models) |
-| This README and docs/ as a site | [kataglyphis.github.io/ModelANT](https://kataglyphis.github.io/ModelANT/) |
-| Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
-| What a model looks like, and how it ran on the cameras | [docs/models.md](docs/models.md#what-a-model-looks-like) |
+| The models, their licences and their releases | [docs/models.md](docs/models.md#the-models) |
+| Building, releasing, comparing and adding a model | [docs/models.md](docs/models.md#building) |
 | Updating dependencies | [docs/models.md](docs/models.md#dependency-updates) |
-| Building a model in the image | [docs/models.md](docs/models.md#building) |
-| Releasing a model | [docs/models.md](docs/models.md#releasing) |
-| Comparing a candidate, and smaller input sizes | [docs/models.md](docs/models.md#comparing-a-candidate) |
 | Shared inference tensors, decode rules and model validation | [contracts/README.md](contracts/README.md) |
-| Adding a model | [docs/models.md](docs/models.md#adding-a-model) |
-| Why models live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
-| Quality reports, Ruff, ty, refactor previews | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
+| Why models live outside the code; the lock | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
+| Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
 | Known work; changes | [BACKLOG.md](BACKLOG.md), [CHANGELOG.md](CHANGELOG.md) |
+| This README and docs/ as a site | [kataglyphis.github.io/ModelANT](https://kataglyphis.github.io/ModelANT/) |
 
 ## Contributing and contact
 

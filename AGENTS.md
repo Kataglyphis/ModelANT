@@ -66,6 +66,7 @@ The README's quick start shows the image command.
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
 | `submodule-pins.yml`, `renovate-entrypoint.yml` | The pin suite; the Renovate config check |
 | `docs.yml` | The site |
+| `nightly.yml` | Each night develop moved: `check.yml`, `mutation-gates.yml`, `docs.yml`, then the verdict |
 
 ## 6. Docs owned by this repo
 

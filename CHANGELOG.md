@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The README shows the newest release in its Release row, by the
+  [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
 - A docs site on GitHub Pages, `kataglyphis.github.io/ModelANT`: `docs.yml` calls the hub's `docs-pages.yml`
   with `builder: markdown`, which renders the README, `docs/` and `contracts/` in the family theme. The
   README links it and has its badge; `.docs-markdown/`, the local build, is ignored.

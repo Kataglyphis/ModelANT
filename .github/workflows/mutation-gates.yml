@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   mutations:
-    # Tier 2: the slowest gate here, so it runs from nightly.yml, never on a push or pull request.
-    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    # Tier 2: the slowest gate here, so it runs from nightly.yml and on main, never on a pull request or develop push.
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     uses: Kataglyphis/ANTfrastructure/.github/workflows/mutation-gates.yml@develop
     with:
       manifest: scripts/tests/contract-mutations.json

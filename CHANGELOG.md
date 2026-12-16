@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- CI runs in the family's three tiers. Pull requests and pushes to main and develop run `check.yml` and the
+  sub-minute gates, each with a concurrency group that never cancels a develop run; a feature-branch push
+  no longer runs them a second time. `nightly.yml` runs `check.yml`, `mutation-gates.yml` and `docs.yml` each
+  night develop moved, then the `Nightly verdict`. The site now publishes from that nightly run, not from
+  every push.
+- `release.yml` has a group per tag that never cancels, so a release never stops half-way.
 - The README shows the newest release in its Release row, by the
   [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
 - A docs site on GitHub Pages, `kataglyphis.github.io/ModelANT`: `docs.yml` calls the hub's `docs-pages.yml`

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `AGENTS.md` documents the hook installation: `core.hooksPath` set by absolute path to the hub's consumer hooks, so a commit runs the staged gates and a push the full lint gates.
 - CI runs in the family's three tiers. Pull requests and pushes to main and develop run `check.yml` and the
   sub-minute gates, each with a concurrency group that never cancels a develop run; a feature-branch push
   no longer runs them a second time. `nightly.yml` runs `check.yml`, `mutation-gates.yml` and `docs.yml` each

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CodeQL scans the Python and workflow files each week and on demand, through the hub's `codeql.yml`, as the
+  family's other code repositories do.
 - `AGENTS.md` documents the hook installation: `core.hooksPath` set by absolute path to the hub's consumer hooks, so a commit runs the staged gates and a push the full lint gates.
 - CI runs in the family's three tiers. Pull requests and pushes to main and develop run `check.yml` and the
   sub-minute gates, each with a concurrency group that never cancels a develop run; a feature-branch push

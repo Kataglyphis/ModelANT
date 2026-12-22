@@ -65,6 +65,7 @@ The README's quick start shows the image command.
 | `check.yml`, `release.yml` | `check.sh`; a pushed tag built and released |
 | `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
+| `codeql.yml` | Weekly code scanning |
 | `submodule-pins.yml`, `renovate-entrypoint.yml` | The pin suite; the Renovate config check |
 | `docs.yml` | The site |
 | `nightly.yml` | Each night develop moved: `check.yml`, `mutation-gates.yml`, `docs.yml`, then the verdict |

@@ -72,7 +72,9 @@ build_detection() {
 
 build_text_generation() {
   python3 "${root}/scripts/export_genai.py" --model-json "${spec}" --work "${work}" --out "${out}"
-  released=("${file}" "$(field "['package']['name']")_$(field "['release']")_all.deb")
+  local name release
+  name="$(field "['package']['name']")" release="$(field "['release']")"
+  released=("${file}" "${name}_${release}_all.deb" "${name}-${release}-x86_64.flatpak" "${name}-${release}-aarch64.flatpak")
 }
 
 released=()

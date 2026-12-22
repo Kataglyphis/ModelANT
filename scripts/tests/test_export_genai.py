@@ -260,6 +260,30 @@ class ExportGenaiTests(unittest.TestCase):
         self.assertIn("Architecture: all", fields)
         self.assertIn(f"Version: {SPEC['release']}", fields)
 
+    def test_the_flatpak_runtime_is_the_pinned_hubs(self):
+        self.assertEqual("26.08", export_genai.flatpak_runtime("A=1\nFLATPAK_RUNTIME_VERSION=26.08\nB=2\n"))
+        self.assertRegex(export_genai.flatpak_runtime(export_genai.HUB_VERSIONS.read_text()), r"^\d\d\.\d\d$")
+        with self.assertRaisesRegex(ValueError, "FLATPAK_RUNTIME_VERSION"):
+            export_genai.flatpak_runtime("A=1\n")
+
+    @unittest.skipUnless(shutil.which("flatpak") and shutil.which("ostree"), "flatpak is not installed")
+    def test_the_flatpak_is_one_extension_bundle_per_arch(self):
+        notice = self.work / "NOTICE"
+        notice.write_text("notice text")
+        spec = {**SPEC, "package": {"name": "kataglyphis-model-m", "install_dir": "/usr/share/kataglyphis/models/m-cpu"}}
+        bundles = export_genai.flatpak(spec, self.model, [notice], self.work / "fp", self.work, "26.08")
+        names = [f"kataglyphis-model-m-{SPEC['release']}-{arch}.flatpak" for arch in ("x86_64", "aarch64")]
+        self.assertEqual(names, [b.name for b in bundles])
+        self.assertTrue(all(b.stat().st_size > 0 for b in bundles))
+        for arch in ("x86_64", "aarch64"):
+            ref = f"runtime/org.kataglyphis.Model.m-cpu/{arch}/stable"
+            repo = f"--repo={self.work / 'fp' / 'repo'}"
+            listing = subprocess.run(["ostree", repo, "ls", "-R", ref], capture_output=True, text=True, check=True).stdout
+            self.assertIn("/files/sub/model.onnx", listing)
+            self.assertIn("/files/copyright", listing)
+            metadata = subprocess.run(["ostree", repo, "cat", ref, "/metadata"], capture_output=True, text=True, check=True)
+            self.assertIn("name=org.kataglyphis.Model.m-cpu", metadata.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

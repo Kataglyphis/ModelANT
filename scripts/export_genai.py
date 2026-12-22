@@ -18,8 +18,12 @@ import tarfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "contracts" / "text-generation-v1.json"
 TOOL_CONTRACT = ROOT / "contracts" / "tool-calling-v1.json"
-FETCHER = ROOT / "third_party" / "ANTfrastructure" / "linux" / "scripts" / "lib" / "fetch-data-lock.py"
+HUB_SCRIPTS = ROOT / "third_party" / "ANTfrastructure" / "linux" / "scripts"
+FETCHER = HUB_SCRIPTS / "lib" / "fetch-data-lock.py"
+HUB_VERSIONS = HUB_SCRIPTS / "01-core" / "versions.env"
 MAINTAINER = "Kataglyphis <dev@kataglyphis.local>"
+# A Flatpak ref carries an arch and the model has none, so the same files go into one bundle per arch.
+FLATPAK_ARCHES = ("x86_64", "aarch64")
 
 
 def upstream_lock(spec: dict) -> str:
@@ -291,6 +295,35 @@ def deb(spec: dict, model_dir: pathlib.Path, notices: list[pathlib.Path], stage:
     return target
 
 
+def flatpak_runtime(versions: str) -> str:
+    """The family's org.freedesktop.Platform version, from the pinned hub's versions.env."""
+    match = re.search(r"^FLATPAK_RUNTIME_VERSION=(\S+)$", versions, re.MULTILINE)
+    if match is None:
+        raise ValueError("the pinned hub's versions.env names no FLATPAK_RUNTIME_VERSION")
+    return match.group(1)
+
+
+def flatpak(spec: dict, model_dir: pathlib.Path, notices: list[pathlib.Path], stage: pathlib.Path,
+            out: pathlib.Path, runtime: str) -> list[pathlib.Path]:
+    """The model as an extension of org.kataglyphis.Model, which an app mounts; see docs/models.md."""
+    pkg = spec["package"]
+    ident = f"org.kataglyphis.Model.{pathlib.PurePosixPath(pkg['install_dir']).name}"
+    shutil.rmtree(stage, ignore_errors=True)
+    targets = []
+    for arch in FLATPAK_ARCHES:
+        tree, repo = stage / arch, stage / "repo"
+        shutil.copytree(model_dir, tree / "files")
+        (tree / "files" / "copyright").write_text("\n".join(p.read_text() for p in notices))
+        (tree / "metadata").write_text(
+            f"[Runtime]\nname={ident}\n\n[ExtensionOf]\nref=runtime/org.freedesktop.Platform/{arch}/{runtime}\n")
+        subprocess.run(["flatpak", "build-export", "--runtime", "--files=files", f"--arch={arch}", repo, tree, "stable"],
+                       check=True)
+        target = out / f"{pkg['name']}-{spec['release']}-{arch}.flatpak"
+        subprocess.run(["flatpak", "build-bundle", "--runtime", f"--arch={arch}", repo, target, ident, "stable"], check=True)
+        targets.append(target)
+    return targets
+
+
 def main() -> int:
     """Fetch, build, check and pack one model; 1 when its contract does not hold."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -309,7 +342,9 @@ def main() -> int:
     if problems:
         return 1
     pack(model_dir, args.out / spec["file"])
-    deb(spec, model_dir, [model_root / "LICENSE", model_root / "NOTICE"], args.work / "deb", args.out)
+    notices = [model_root / "LICENSE", model_root / "NOTICE"]
+    deb(spec, model_dir, notices, args.work / "deb", args.out)
+    flatpak(spec, model_dir, notices, args.work / "flatpak", args.out, flatpak_runtime(HUB_VERSIONS.read_text()))
     return 0
 
 

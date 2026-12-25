@@ -598,5 +598,13 @@
     "replace": "",
     "test": "python3 -I scripts/tests/test_export_genai.py",
     "why": "A CUDA or DirectML export would try its GPU provider, which the release runner lacks, instead of the contract's CPU."
+  },
+  {
+    "id": "package.flatpak-both-arches",
+    "target": "scripts/export_genai.py",
+    "find": "FLATPAK_ARCHES = (\"x86_64\", \"aarch64\")",
+    "replace": "FLATPAK_ARCHES = (\"x86_64\",)",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "An aarch64 machine can install only the aarch64 ref, so each release carries both."
   }
 ]

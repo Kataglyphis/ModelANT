@@ -54,6 +54,25 @@ built by `scripts/export_genai.py`:
 - **Release files:** `<directory>.tar.xz`, a byte-reproducible archive whose one top directory is
   the model directory (the hub fetcher's `--extract`), and `<package>_<release>_all.deb`, which
   installs it to `package.install_dir` with the license and notice as its copyright file.
+  `<package>-<release>-<x86_64|aarch64>.flatpak` holds the same directory as an extension
+  ([mounting it](#mounting-the-flatpak)).
+
+### Mounting the Flatpak
+
+A sandboxed app cannot read `/usr/share`, so the model is the extension
+`org.kataglyphis.Model.<name>`. An app that wants models declares the point in its manifest:
+
+```yaml
+add-extensions:
+  org.kataglyphis.Model:
+    directory: share/kataglyphis/models
+    subdirectories: true
+    version: stable
+    no-autodownload: true
+```
+
+Each installed model then appears as `/app/share/kataglyphis/models/<name>`. No app of the family
+reads that directory yet.
 
 `contracts/tool-calling-v1.json` adds OpenAI-style function tools to a case. They go into the chat
 template beside the messages. The answer must hold exactly the expected call, read in the case's

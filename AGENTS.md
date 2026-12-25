@@ -57,7 +57,7 @@ The README's quick start shows the image command.
 | Build one model | `bash scripts/build.sh deim_dfine_n_coco dist` | CI image |
 | Compare a candidate | `python3 scripts/compare.py --model old.onnx --model new.onnx --class 15 pictures/*.jpg` | CI image |
 | Release a model | `git tag <name>-v<N> && git push origin <name>-v<N>` | host |
-| Lint gates | `bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh . --ratchets --agents-drift` | host |
+| Lint gates | `bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh .` | host |
 | Install the git hooks, once per clone ([why absolute](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/adopting-in-a-new-project.md#the-git-hooks-by-reference)) | `git config core.hooksPath "$(git rev-parse --show-toplevel)/third_party/ANTfrastructure/shared/linux/templates/git-hooks"` | host |
 
 | Workflow | What it runs |

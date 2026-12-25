@@ -1,6 +1,12 @@
 # Repo specifics for the hub's quality-report.sh and agents-drift gate.
 schema_version = 1
 
+# The flags of run-lint-gates.sh, for the hooks, lint-gates.yml and a call by hand.
+[lint-gates]
+ratchets = true
+agents-drift = true
+code-dupes = true
+
 # The site is the hub's markdown builder: every tracked Markdown page, the README its index, which links every docs/ page.
 [docs]
 build_list = "README.md"

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The flags of the lint gates stand once, in `quality-report.toml`. The push hook and a run by hand now check
+  copied code too, as CI does.
 - A language-model release adds `<package>-<release>-<x86_64|aarch64>.flatpak`, the model as an extension of
   `org.kataglyphis.Model`, beside the `.deb`. An app declares the extension point to mount it
   ([how](docs/models.md#mounting-the-flatpak)).

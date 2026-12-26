@@ -10,6 +10,7 @@ ANTfrastructure's
 | Model | License | Classes | Params | GFLOPs | COCO AP | Input | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `deim_dfine_n_coco` | Apache-2.0 | COCO 80 | 4 M | 7 | 43.0 | 640x640, plain resize | `deim_dfine_n_coco-v2` |
+| `deim_dfine_m_coco` | Apache-2.0 | COCO 80 | 19 M | 57 | 52.7 | 640x640, plain resize | `deim_dfine_m_coco-v1` |
 
 Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` package
 ([A language model](#a-language-model)). `smollm2_135m_instruct` is int4 on the CPU.

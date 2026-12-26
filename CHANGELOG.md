@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `deim_dfine_m_coco`: DEIM-D-FINE-M, the larger detector for whoever can spend the time, from the commit N is built from.
+  On OxidANT's 50 labelled photos it finds 38 of 47 cats at score 0.25 where N finds 30, and takes 1 of 21 photos
+  without a cat for one where N takes 6. On one CPU thread a picture takes about six times as long.
 - The flags of the lint gates stand once, in `quality-report.toml`. The push hook and a run by hand now check
   copied code too, as CI does.
 - A language-model release adds `<package>-<release>-<x86_64|aarch64>.flatpak`, the model as an extension of

@@ -1,29 +1,33 @@
-# A tag <name>-v<N> builds models/<name> from its pinned upstream in the family's Linux image and publishes it as that release.
+# Tags build in the family image and use the shared finalizer; manual dispatch only uploads an artifact.
 name: Release a model
 
 on:
   push:
     tags: ["*-v*"]
-  # By hand: the same build, uploaded as an artifact instead of released.
   workflow_dispatch:
     inputs:
       model:
         description: "models/<name> to build without publishing"
         required: true
+        type: string
 
-permissions:
-  contents: write
+permissions: {}
 
-# A release must not stop half-way, so its group never cancels.
+# Each item keeps its own non-cancelling lane on dispatch and tag pushes.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.model || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-26.04
     # About 10 min for the image pull, 5 for the build.
     timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.identity.outputs.name }}
+      revision: ${{ steps.identity.outputs.revision }}
     steps:
       # No `image:` here or below: the actions default it from the hub's versions.env, its one owner.
       - name: Prepare CI host
@@ -33,42 +37,52 @@ jobs:
           # build.sh sources the hub's overlay and fetcher from the submodule.
           submodules: 'true'
 
-      - name: Model name
-        id: model
+      - name: Resolve the build identity
+        id: identity
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
           MODEL: ${{ inputs.model }}
-        run: echo "name=${MODEL:-${GITHUB_REF_NAME%-v*}}" >> "$GITHUB_OUTPUT"
+          DATA_ITEM_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          revision="$(git rev-parse HEAD)"
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            name="$(python3 -I scripts/release_preflight.py --root . --model "${MODEL}")"
+          elif [[ "${EVENT_NAME}" == "push" && "${REF_TYPE}" == "tag" ]]; then
+            python3 -I third_party/ANTfrastructure/shared/python/release_data_item.py \
+              --kind model --root . --tag "${DATA_ITEM_TAG}" --revision "${revision}" --identity-only
+            name="$(python3 -I scripts/release_preflight.py --root . --tag "${DATA_ITEM_TAG}")"
+          else
+            printf 'unsupported release event %s with ref type %s\n' "${EVENT_NAME}" "${REF_TYPE}" >&2
+            exit 2
+          fi
+          printf 'name=%s\nrevision=%s\n' "${name}" "${revision}" >> "${GITHUB_OUTPUT}"
 
       # The image's pinned CPython, torch and chain ONNX Runtime; build.sh refuses to run anywhere else.
       - name: Build the ONNX from the pinned upstream
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         env:
-          MODEL_NAME: ${{ steps.model.outputs.name }}
+          MODEL_NAME: ${{ steps.identity.outputs.name }}
         with:
           extra-args: -e MODEL_NAME
           script: bash -c 'bash scripts/build.sh "${MODEL_NAME}" dist'
 
       - name: Upload the build
-        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ steps.model.outputs.name }}
+          name: model-${{ steps.identity.outputs.name }}
           path: dist/
           if-no-files-found: error
 
-      - name: Publish the release
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MODEL_NAME: ${{ steps.model.outputs.name }}
-        run: |
-          spec="models/${MODEL_NAME}/model.json"
-          summary="$(jq -r .summary "${spec}")"
-          license="$(jq -r .license "${spec}")"
-          obligations="$(jq -r '(.license_obligations // [])[] | "- " + .' "${spec}")"
-          {
-            printf '%s\n\nLicense: %s (see %s.LICENSE and %s.NOTICE).\n\n' "${summary}" "${license}" "${MODEL_NAME}" "${MODEL_NAME}"
-            if [ -n "${obligations}" ]; then printf 'Obligations when redistributing:\n%s\n\n' "${obligations}"; fi
-            printf 'SHA-256:\n```\n'; cat dist/SHA256SUMS; printf '```\n'
-          } > notes.md
-          gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes-file notes.md
+  finalization:
+    name: Finalize the model release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/release-data-item.yml@develop
+    permissions:
+      contents: write
+    with:
+      kind: model
+      artifact: model-${{ needs.build.outputs.name }}
+      revision: ${{ needs.build.outputs.revision }}

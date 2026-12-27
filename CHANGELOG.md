@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 2026-12-27 — The same badges as every repository
+
+- The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind
+  `All workflows`. A badge turns red only for a run on the default branch.
+
 - `deim_dfine_m_coco`: DEIM-D-FINE-M, the larger detector for whoever can spend the time, from the commit N is built from.
   On OxidANT's 50 labelled photos it finds 38 of 47 cats at score 0.25 where N finds 30, and takes 1 of 21 photos
   without a cat for one where N takes 6. On one CPU thread a picture takes about six times as long.

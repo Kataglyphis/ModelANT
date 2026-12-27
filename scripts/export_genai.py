@@ -24,6 +24,8 @@ HUB_VERSIONS = HUB_SCRIPTS / "01-core" / "versions.env"
 MAINTAINER = "Kataglyphis <dev@kataglyphis.local>"
 # A Flatpak ref carries an arch and the model has none, so the same files go into one bundle per arch.
 FLATPAK_ARCHES = ("x86_64", "aarch64")
+# DirectML has no kernel for these, and GenAI refuses a DirectML model with one compute node on the CPU.
+NO_DIRECTML_KERNEL = {"GatherBlockQuantized"}
 
 
 def upstream_lock(spec: dict) -> str:
@@ -52,7 +54,7 @@ def build(src: pathlib.Path, out: pathlib.Path, genai: dict, cache: pathlib.Path
     # Its CLI cannot start on Python 3.15: argparse rejects the stray % in --extra_options' help (v0.17.0).
     builder = importlib.import_module("onnxruntime_genai.models.builder")
     args = (None, str(src), str(out), genai["precision"], genai["execution_provider"], str(cache))
-    builder.create_model(*args, **builder.parse_extra_options(*args, []))
+    builder.create_model(*args, **builder.parse_extra_options(*args, genai.get("extra_options", [])))
 
 
 def quantize(model_dir: pathlib.Path, options: dict) -> None:
@@ -172,6 +174,16 @@ def export(src: pathlib.Path, model_dir: pathlib.Path, genai: dict, cache: pathl
         quantize(model_dir, genai["quantize"])
         if genai["quantize"].get("tied_embedding"):
             print(f"tied embedding now int8: {tie_quantized_embedding(model_dir)}")
+
+
+def provider_problems(model_dir: pathlib.Path, provider: str) -> list[str]:
+    """Why a DirectML directory would not load on a card; the contract's CPU decode cannot see it."""
+    if provider != "dml":
+        return []
+    onnx = importlib.import_module("onnx")
+    graph = onnx.load(str(model_dir / "model.onnx"), load_external_data=False).graph
+    found = sorted({node.op_type for node in graph.node} & NO_DIRECTML_KERNEL)
+    return [f"{model_dir.name}: DirectML runs no {op}, so GenAI would refuse the model" for op in found]
 
 
 def decode(model_dir: pathlib.Path, messages: list, max_new_tokens: int, tools: list | None = None) -> tuple[list[int], str]:
@@ -336,7 +348,8 @@ def main() -> int:
     src = fetch_upstream(spec, args.work)
     model_dir = args.work / spec["genai"]["directory"]
     export(src, model_dir, spec["genai"], args.work / "builder-cache")
-    problems = contract_problems(model_dir, json.loads(CONTRACT.read_text()), json.loads(TOOL_CONTRACT.read_text()))
+    problems = provider_problems(model_dir, spec["genai"]["execution_provider"])
+    problems += contract_problems(model_dir, json.loads(CONTRACT.read_text()), json.loads(TOOL_CONTRACT.read_text()))
     for problem in problems:
         print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
     if problems:

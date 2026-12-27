@@ -560,6 +560,22 @@
     "why": "ORT refuses a graph whose shape record calls the int8 table float."
   },
   {
+    "id": "genai.directml-operators",
+    "target": "scripts/export_genai.py",
+    "find": "    if provider != \"dml\":\n        return []",
+    "replace": "    if True:\n        return []",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "The contract decodes on the CPU, so only this check sees a DirectML export that loads on no card."
+  },
+  {
+    "id": "genai.extra-options-reach-the-builder",
+    "target": "scripts/export_genai.py",
+    "find": "genai.get(\"extra_options\", [])",
+    "replace": "[]",
+    "test": "python3 -I scripts/tests/test_export_genai.py",
+    "why": "Without its option the builder ties the embedding as GatherBlockQuantized, which DirectML has no kernel for."
+  },
+  {
     "id": "genai.tool-call-must-match",
     "target": "scripts/export_genai.py",
     "find": "    if calls != [{\"name\": want[\"name\"], \"arguments\": want[\"arguments\"]}]:",

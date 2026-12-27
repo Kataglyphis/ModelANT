@@ -80,7 +80,10 @@ template beside the messages. The answer must hold exactly the expected call, re
 `call_format`, and the new tokens must equal `expected_ids`. A model needs no tool case.
 
 A `-dml` directory is built without a GPU. Its cases run on the CPU, with the directory's provider
-cleared, so a GPU may decode other ids. There is no `-cuda` export yet: for CUDA the builder fuses
+cleared, so a GPU may decode other ids. The CPU run cannot tell whether a card loads the model.
+GenAI wants every compute node on the card, and DirectML has no kernel for `GatherBlockQuantized`.
+So the export refuses that operator there. `shared_embeddings=false` in `genai.extra_options` keeps
+it out. Try a new `-dml` release on a card before you tag it. There is no `-cuda` export yet: for CUDA the builder fuses
 the Q/K norm into `GroupQueryAttention`, which only CUDA and WebGPU run.
 
 There is no Qwen3 web export yet. Its per-tensor int8 weights decode other ids with and without
@@ -92,7 +95,7 @@ that overflow, the model no longer answered the capital case.
 | `smollm2_135m_instruct` | int4, CPU | 70 MB | "The capital of France is Paris." |
 | `smollm2_135m_instruct_web` | int8 `MatMulInteger`, ORT Web's CPU build | 89 MB | "The capital of France is Paris.", the same ids |
 | `qwen3_0_6b` | int4, CPU | 320 MB | "Paris"; a `get_weather` call for Paris |
-| `qwen3_0_6b_dml` | int4, DirectML | 310 MB | the same answers on the CPU, its own ids |
+| `qwen3_0_6b_dml` | int4 with a 16-bit embedding, DirectML | 526 MB | the same answers on the CPU, its own ids |
 
 ### The web variant
 

@@ -234,6 +234,32 @@ class ExportGenaiTests(unittest.TestCase):
         self.assertEqual(b"int8 weights", (self.model / "model.onnx.data").read_bytes())
         self.assertFalse((self.work / "m-cpu.int8").exists(), "the staging directory is removed")
 
+    def test_a_directml_export_keeps_no_operator_that_directml_lacks(self):
+        def problems(provider, *ops):
+            graph = SimpleNamespace(node=[SimpleNamespace(op_type=op) for op in ops])
+            onnx = SimpleNamespace(load=lambda path, load_external_data: SimpleNamespace(graph=graph))
+            with mock.patch.dict(sys.modules, {"onnx": onnx}):
+                return export_genai.provider_problems(Path("m-dml"), provider)
+
+        self.assertEqual(problems("dml", "Gather", "MatMulNBits"), [])
+        self.assertEqual(len(problems("dml", "GatherBlockQuantized", "MatMulNBits", "GatherBlockQuantized")), 1)
+        self.assertEqual(problems("cpu", "GatherBlockQuantized"), [])
+
+    def test_the_builder_gets_the_specs_extra_options(self):
+        seen = []
+        builder = SimpleNamespace(parse_extra_options=lambda *a: seen.append(a[-1]) or {}, create_model=lambda *a, **k: None)
+        with mock.patch.dict(sys.modules, {"onnxruntime_genai.models.builder": builder}), tempfile.TemporaryDirectory() as tmp:
+            base = {"precision": "int4", "execution_provider": "dml"}
+            for genai in (base, base | {"extra_options": ["shared_embeddings=false"]}):
+                export_genai.build(Path(tmp), Path(tmp) / "out", genai, Path(tmp))
+        self.assertEqual(seen, [[], ["shared_embeddings=false"]])
+
+    def test_every_directml_model_keeps_its_embedding_out_of_int4(self):
+        for path in sorted((export_genai.ROOT / "models").glob("*/model.json")):
+            genai = json.loads(path.read_text()).get("genai", {})
+            if genai.get("execution_provider") == "dml":
+                self.assertIn("shared_embeddings=false", genai.get("extra_options", []), path)
+
     def test_the_archive_is_reproducible_and_has_one_top_directory(self):
         first, second = self.work / "a.tar.xz", self.work / "b.tar.xz"
         export_genai.pack(self.model, first)

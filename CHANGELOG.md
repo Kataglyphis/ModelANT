@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 2026-12-27 — Qwen3 for DirectML loads on a card
+
+- `qwen3_0_6b_dml` release 2 loads on a graphics card; release 1 loads on none. The builder stored the shared embedding as
+  int4 `GatherBlockQuantized`, which DirectML has no kernel for, and GenAI refuses a DirectML model with a compute node on
+  the CPU. The embedding is now 16-bit (`genai.extra_options`), so the weights grow from 346 to 657 MB. Release 2 decoded on an
+  RTX 2080 and an RX 9070 XT on 2026-12-27. The export refuses that operator in a `-dml` directory from now on.
+
 ### 2026-12-27 — The same badges as every repository
 
 - The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind

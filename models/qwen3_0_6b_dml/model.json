@@ -1,7 +1,7 @@
 {
   "name": "qwen3_0_6b_dml",
   "kind": "text-generation",
-  "release": 1,
+  "release": 2,
   "file": "qwen3_0_6b-dml.tar.xz",
   "summary": "Qwen3-0.6B for ONNX Runtime GenAI, int4 for the DirectML execution provider: the baseline tool-calling model on Windows GPUs.",
   "license": "Apache-2.0",
@@ -42,6 +42,7 @@
   "genai": {
     "precision": "int4",
     "execution_provider": "dml",
+    "extra_options": ["shared_embeddings=false"],
     "directory": "qwen3_0_6b-dml"
   },
   "package": {

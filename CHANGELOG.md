@@ -2,10 +2,18 @@
 
 ## Unreleased
 
+### 2026-12-27 — Qwen3 for DirectML loads on a card
+
 - `qwen3_0_6b_dml` release 2 loads on a graphics card; release 1 loads on none. The builder stored the shared embedding as
   int4 `GatherBlockQuantized`, which DirectML has no kernel for, and GenAI refuses a DirectML model with a compute node on
   the CPU. The embedding is now 16-bit (`genai.extra_options`), so the weights grow from 346 to 657 MB. Release 2 decoded on an
   RTX 2080 and an RX 9070 XT on 2026-12-27. The export refuses that operator in a `-dml` directory from now on.
+
+### 2026-12-27 — The same badges as every repository
+
+- The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind
+  `All workflows`. A badge turns red only for a run on the default branch.
+
 - `deim_dfine_m_coco`: DEIM-D-FINE-M, the larger detector for whoever can spend the time, from the commit N is built from.
   On OxidANT's 50 labelled photos it finds 38 of 47 cats at score 0.25 where N finds 30, and takes 1 of 21 photos
   without a cat for one where N takes 6. On one CPU thread a picture takes about six times as long.

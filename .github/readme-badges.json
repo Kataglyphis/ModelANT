@@ -1,6 +1,0 @@
-{
- "workflows": {
-  "check.yml": {"group": "Build"},
-  "release.yml": {"label": "Release"}
- }
-}

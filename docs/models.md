@@ -168,19 +168,33 @@ export and regression suite. A general dependency bump cannot validate a replace
 ## Releasing
 
 ```bash
-git tag <name>-v<N> && git push origin <name>-v<N>                     # CI builds it in the image and publishes it
-gh workflow run release.yml --ref develop -f model=deim_dfine_n_coco   # the same build as an artifact, no release
+git tag <name>-v<N> && git push origin <name>-v<N>                     # image build, then shared finalization
+gh workflow run release.yml --ref develop -f model=deim_dfine_n_coco   # artifact only
 ```
 
 `N` is one above the model's last tag (`git tag -l '<name>-v*'`). The Release column of
 [The models](#the-models) and the consumers' locks then move to the new release.
+A local `bash scripts/build.sh <name> dist` only builds and packs in the family image. It does not publish.
+The tag workflow checks identity before that build and uploads flat `dist/` as `model-<name>`.
+The [shared finalizer](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#shared-release-finalization)
+receives the actual `HEAD` revision and owns notes, verification and publication.
 
-The release carries `<name>.onnx`, `<name>.LICENSE` and `<name>.NOTICE` (ship both with the
-model), `<name>.model.json`, the upstream checkpoint it came from (a mirror, so a rebuild does not
-depend on Google Drive), `<name>.contract.tar.gz` with the shared test inputs and their
-permission notices, and `SHA256SUMS`. The contract archive also carries the project `LICENSE`
-and `NOTICE`; the shared package verifier checks all four texts before the archive is published.
-The shared mutation workflow checks that omission and bypassing the verifier both fail CI.
+An existing release is read-only. Verification fails for a draft, wrong tag or target, asset set, bytes, or notes.
+Only line endings and trailing newlines may differ in notes. For an existing release, no upload, replacement,
+clobber, delete, edit or repair occurs. An absent release is created at the built revision and verified.
+Changed bytes still need a new `N`.
+
+Manual dispatch accepts only a model name. It checks the strict safe name and `model.json` name, without
+inventing a tag or version. It uploads `model-<name>` and never calls the finalizer.
+The export checks and contract cases above still apply.
+
+Both model kinds carry `<name>.LICENSE` and `<name>.NOTICE` (ship both with the model), `<name>.model.json`,
+`<name>.contract.tar.gz` and `SHA256SUMS`. Detector releases also carry `<name>.onnx` and the pinned upstream
+checkpoint, mirrored so rebuilding does not depend on Google Drive. GenAI payloads use the archive, Debian
+package and both Flatpaks named in [A language model](#a-language-model), rather than an ONNX and checkpoint.
+The contract archive also carries the project `LICENSE` and `NOTICE`; the shared package verifier checks all
+four texts before the archive is published. The shared mutation workflow checks that omission and bypassing
+the verifier both fail CI.
 
 ## Comparing a candidate
 

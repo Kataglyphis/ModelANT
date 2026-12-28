@@ -35,6 +35,9 @@ The scripts source the hub at the recorded `third_party/ANTfrastructure` gitlink
 - Never commit weights or camera pictures. Weights ship only in releases.
 - Build and check only in the family image: ONNX Runtime must be the chain build
   ([building](docs/models.md#building)).
+- Local builds and manual dispatch never publish. Manual dispatch uploads `model-<name>` only.
+  Tag pushes use the [shared finalizer](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#shared-release-finalization),
+  which verifies existing releases without replacement ([releasing](docs/models.md#releasing)).
 - An upstream commit or checkpoint hash moves only with a rebuild and the full check
   ([dependency updates](docs/models.md#dependency-updates)).
 - `contracts/inference-v1.json` is shared: append cases freely, but changing a case or its meaning
@@ -62,7 +65,7 @@ The README's quick start shows the image command.
 
 | Workflow | What it runs |
 | --- | --- |
-| `check.yml`, `release.yml` | `check.sh`; a pushed tag built and released |
+| `check.yml`, `release.yml` | `check.sh`; image build and artifact, with tag-only shared finalization |
 | `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
 | `codeql.yml` | Weekly code scanning |

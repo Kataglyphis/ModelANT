@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 2026-12-29 — A program may drop a second box after the decode
+
+- The detection contract says so now: the decode still keeps every row, and dropping a second box on one object is a step of
+  its own. No case changed.
+
 ### 2026-12-27 — Qwen3 for DirectML loads on a card
 
 - `qwen3_0_6b_dml` release 2 loads on a graphics card; release 1 loads on none. The builder stored the shared embedding as

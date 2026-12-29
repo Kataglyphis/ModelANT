@@ -7,8 +7,8 @@ README.md | avg-sentence | 14.6
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
 README.md | bold-per-k | 7.0
-contracts/README.md | avg-sentence | 21.5
-contracts/README.md | long-share | 17.2
+contracts/README.md | avg-sentence | 20.2
+contracts/README.md | long-share | 14.3
 contracts/README.md | ids-per-k | 0.0
 contracts/README.md | bold-per-k | 0.8
 docs/models.md | avg-sentence | 17.1

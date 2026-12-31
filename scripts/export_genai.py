@@ -31,9 +31,10 @@ NO_DIRECTML_KERNEL = {"GatherBlockQuantized"}
 def upstream_lock(spec: dict) -> str:
     """The hub fetcher's lock for every pinned upstream file, so the download is checked like any other."""
     up = spec["upstream"]
-    files = sorted((f["file"], f["sha256"]) for f in [up["checkpoint"], *up["files"]])
+    # A lock takes plain file names, so a file in a folder of the repository gives its path beside its name.
+    files = sorted((f["file"], f["sha256"], f.get("path", f["file"])) for f in [up["checkpoint"], *up["files"]])
     base = f"{up['repository']}/resolve/{up['commit']}"
-    return "".join(f"{digest}  {name}  {base}/{name}\n" for name, digest in files)
+    return "".join(f"{digest}  {name}  {base}/{path}\n" for name, digest, path in files)
 
 
 def fetch_upstream(spec: dict, work: pathlib.Path) -> pathlib.Path:

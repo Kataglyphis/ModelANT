@@ -44,6 +44,7 @@ The scripts source the hub at the recorded `third_party/ANTfrastructure` gitlink
   needs a new contract version. `check.sh` fails a changed decode case.
 - A new GenAI model needs a case in `contracts/text-generation-v1.json`; recording its ids is a
   reviewed commit.
+- An embedding model needs cases in `contracts/text-embedding-v1.json`. Take their points from another program.
 - `scripts/license_policy.py` decides which licences may join
   ([adding a model](docs/models.md#adding-a-model)).
 - Keep the exporter's checks as strict as they are.

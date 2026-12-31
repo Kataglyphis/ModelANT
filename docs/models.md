@@ -17,6 +17,9 @@ Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` pa
 `qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). SmolLM2 has an int8
 `_web` variant for the browser.
 
+`embeddinggemma_2` turns a text into a point for search by meaning, int8 on the CPU
+([An embedding model](#an-embedding-model)). It is Apache-2.0 too.
+
 ## What a model looks like
 
 `models/<name>/model.json` pins the upstream repository and commit, its config, and the checkpoint
@@ -188,13 +191,64 @@ Manual dispatch accepts only a model name. It checks the strict safe name and `m
 inventing a tag or version. It uploads `model-<name>` and never calls the finalizer.
 The export checks and contract cases above still apply.
 
-Both model kinds carry `<name>.LICENSE` and `<name>.NOTICE` (ship both with the model), `<name>.model.json`,
+Every model kind carries `<name>.LICENSE` and `<name>.NOTICE` (ship both with the model), `<name>.model.json`,
 `<name>.contract.tar.gz` and `SHA256SUMS`. Detector releases also carry `<name>.onnx` and the pinned upstream
 checkpoint, mirrored so rebuilding does not depend on Google Drive. GenAI payloads use the archive, Debian
 package and both Flatpaks named in [A language model](#a-language-model), rather than an ONNX and checkpoint.
+An embedding model has the archive alone; the shared finalizer does not know that kind yet (`BACKLOG.md`).
 The contract archive also carries the project `LICENSE` and `NOTICE`; the shared package verifier checks all
 four texts before the archive is published. The shared mutation workflow checks that omission and bypassing
 the verifier both fail CI.
+
+## An embedding model
+
+A model with `"kind": "text-embedding"` in `model.json` is a directory that ONNX Runtime runs without a
+server, built by `scripts/export_embedding.py`. `embeddinggemma_2` is the text part of Google's
+EmbeddingGemma 2, from the ONNX Community's 8-bit conversion. The export takes the inputs for pictures,
+video and audio out of the graph and asks for int8 arithmetic (`accuracy_level` 4). Without that,
+ONNX Runtime computes the 8-bit weights in float, less than half as fast. The weights stay the published file.
+
+| Tensor | Name | Type and shape | Holds |
+| --- | --- | --- | --- |
+| input | `input_ids` | int64 `[batch, tokens]` | `<bos>` (2), the text, `<eos>` (1); `<pad>` (0) behind a shorter row |
+| input | `attention_mask` | int64 `[batch, tokens]` | 1 for a token, 0 for padding |
+| output | `sentence_embedding` | float32 `[batch, 768]` | the point: the mean over all tokens, with length 1 |
+
+- Files: `model.onnx`, its weights `model_quantized.onnx_data` beside it, `tokenizer.json`,
+  `config_sentence_transformers.json` with the publisher's instruction words, `LICENSE` and `NOTICE`.
+- Instruction words: a question is `task: search result | query: ` and the text, a stretch of a document
+  `title: none | text: ` and the text; a title may stand in place of `none`.
+- Limits: 8,192 tokens. The time grows faster than the length, so search uses short stretches.
+  A shorter point is the first 512, 256 or 128 numbers, brought back to length 1.
+- Never float16: Google's card rules it out for this model.
+- Contract: `contracts/text-embedding-v1.json` ([what a case holds](../contracts/README.md#text-embedding-contract-v1)).
+- Uses it must not have: the card says "Deployments must adhere to the
+  [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy)". An app that offers the model
+  shows this link with `LICENSE` and `NOTICE`.
+
+Compared with the full-precision GGUF in llama.cpp, on 2,293 stretches and 510 questions in German, English
+and French, on Windows x64. "Same list" counts the questions, of 255, that find the very same files
+in the same order when the documents' points come from the GGUF:
+
+| Weights | Size | Lowest cosine | Median | Same first file | Same list |
+| --- | --- | --- | --- | --- | --- |
+| float32 | 1,084 MB | 0.99995 | 1.00000 | 255 | 252 |
+| 8 bits, as published | 314 MB | 0.99954 | 0.99993 | 253 | 246 |
+| 8 bits, int8 arithmetic (this model) | 314 MB | 0.99930 | 0.99984 | 255 | 234 |
+| 4 bits, int8 arithmetic | 174 MB | 0.95776 | 0.98178 | 235 | 141 |
+
+Speed with the family's ONNX Runtime 1.31.1 on a Ryzen 9 9950X that other work kept half busy, stretches of
+900 letters (about 245 tokens) per second. Several texts side by side, each on one thread of the same session,
+beat one text on many threads. A padded batch is slower still and takes more memory:
+
+| Threads | Side by side | One text at a time | One batch of 4 | One batch of 8 | Memory, side by side |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 5.5 | 4.6 | 4.3 | 4.0 | 0.7 GB |
+| 4 | 9.5 | 6.9 | 6.0 | 5.7 | 0.9 GB |
+| 6 | 12.9 | 7.7 | 7.0 | 6.6 | 1.1 GB |
+
+Loading takes half a second, the tokenizer another one to two. One question takes 20 to 32 ms. The oneDNN and
+XNNPACK providers are half as fast as the CPU provider.
 
 ## Comparing a candidate
 

@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kataglyphis
 # SPDX-License-Identifier: Apache-2.0
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -99,6 +100,9 @@ class ExportGenaiTests(unittest.TestCase):
         with mock.patch.object(export_genai, "decode", side_effect=decode):
             (problem,) = export_genai.contract_problems(self.model, {"cases": [text_case]}, {"cases": [tool_case]})
         self.assertIn("the contract expects one", problem)
+
+    def test_the_export_runs_in_a_process_of_its_own(self):
+        self.assertNotEqual(os.getpid(), export_genai.in_own_process(os.getpid))
 
     def test_decode_runs_on_the_cpu_and_hands_the_tools_to_the_template(self):
         seen = {}

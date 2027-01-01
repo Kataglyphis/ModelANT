@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build a text-generation model for ONNX Runtime GenAI from its pinned upstream, check it, and pack it."""
 import argparse
+import concurrent.futures
 import contextlib
 import copy
 import importlib
 import json
 import lzma
+import multiprocessing
 import os
 import pathlib
 import re
@@ -350,6 +352,19 @@ def flatpak(spec: dict, model_dir: pathlib.Path, notices: list[pathlib.Path], st
     return targets
 
 
+def export_problems(src: pathlib.Path, model_dir: pathlib.Path, genai: dict, cache: pathlib.Path) -> list[str]:
+    """Export the model and hold it to its contract; what does not hold."""
+    export(src, model_dir, genai, cache)
+    problems = provider_problems(model_dir, genai["execution_provider"])
+    return problems + contract_problems(model_dir, json.loads(CONTRACT.read_text()), json.loads(TOOL_CONTRACT.read_text()))
+
+
+def in_own_process(work, *args):
+    """What `work(*args)` returns, from a process whose memory is free again afterwards."""
+    with concurrent.futures.ProcessPoolExecutor(1, multiprocessing.get_context("spawn")) as pool:
+        return pool.submit(work, *args).result()
+
+
 def main() -> int:
     """Fetch, build, check and pack one model; 1 when its contract does not hold."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -361,9 +376,8 @@ def main() -> int:
     model_root = args.model_json.parent
     src = fetch_upstream(spec, args.work)
     model_dir = args.work / spec["genai"]["directory"]
-    export(src, model_dir, spec["genai"], args.work / "builder-cache")
-    problems = provider_problems(model_dir, spec["genai"]["execution_provider"])
-    problems += contract_problems(model_dir, json.loads(CONTRACT.read_text()), json.loads(TOOL_CONTRACT.read_text()))
+    # The exporter keeps the weights in memory, and a runner with 16 GB then had no room for the packages of a 2B model.
+    problems = in_own_process(export_problems, src, model_dir, spec["genai"], args.work / "builder-cache")
     for problem in problems:
         print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
     if problems:

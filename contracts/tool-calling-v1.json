@@ -21,6 +21,16 @@
       "max_new_tokens": 256,
       "expected_call": {"name": "get_weather", "arguments": {"city": "Paris"}},
       "expected_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 911, 279, 9104, 304, 12095, 1290, 1431, 13, 6771, 752, 1779, 279, 7375, 2500, 13, 2619, 594, 633, 69364, 892, 7460, 264, 3283, 829, 13, 576, 1196, 9733, 12095, 11, 773, 358, 646, 990, 429, 729, 13, 358, 1184, 311, 1281, 2704, 311, 1618, 633, 69364, 448, 330, 59604, 1, 438, 279, 3283, 5733, 13, 2308, 1008, 5029, 525, 4362, 13, 6771, 752, 3561, 279, 5392, 1618, 12440, 624, 151668, 271, 151657, 198, 4913, 606, 788, 330, 455, 69364, 497, 330, 16370, 788, 5212, 8926, 788, 330, 59604, 95642, 151658, 151645]
+    },
+    {
+      "name": "weather-in-paris",
+      "model": "qwen3_5_2b-cpu",
+      "messages": [{"role": "user", "content": "What is the weather in Paris right now?"}],
+      "tools": [{"type": "function", "function": {"name": "get_weather", "description": "Get the current weather in a city.", "parameters": {"type": "object", "properties": {"city": {"type": "string", "description": "The city's name"}}, "required": ["city"]}}}, {"type": "function", "function": {"name": "set_thermostat", "description": "Set the home thermostat to a temperature.", "parameters": {"type": "object", "properties": {"celsius": {"type": "number", "description": "The target temperature in degrees Celsius"}}, "required": ["celsius"]}}}],
+      "call_format": "coder",
+      "max_new_tokens": 256,
+      "expected_call": {"name": "get_weather", "arguments": {"city": "Paris"}},
+      "expected_ids": null
     }
   ]
 }

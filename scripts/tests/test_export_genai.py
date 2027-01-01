@@ -18,7 +18,7 @@ MODELS = Path(__file__).resolve().parents[2] / "models"
 SPEC = json.loads((MODELS / "smollm2_135m_instruct" / "model.json").read_text())
 WEB = json.loads((MODELS / "smollm2_135m_instruct_web" / "model.json").read_text())
 CASE = {"name": "c", "must_contain": "Paris", "expected_ids": [1, 2]}
-TOOL_CASE = {"name": "t", "expected_call": {"name": "get_weather", "arguments": {"city": "Paris"}}, "expected_ids": [1, 2]}
+TOOL_CASE = {"name": "t", "call_format": "hermes", "expected_call": {"name": "get_weather", "arguments": {"city": "Paris"}}, "expected_ids": [1, 2]}
 CALL = '<think>\nweather\n</think>\n\n<tool_call>\n{"name": "get_weather", "arguments": {"city": "Paris"}}\n</tool_call>'
 
 
@@ -71,7 +71,16 @@ class ExportGenaiTests(unittest.TestCase):
 
     def test_tool_calls_parses_each_block_and_marks_one_that_is_no_object(self):
         self.assertEqual([{"name": "get_weather", "arguments": {"city": "Paris"}}, None, None],
-                         export_genai.tool_calls(CALL + "<tool_call>[1]</tool_call><tool_call>{</tool_call>"))
+                         export_genai.tool_calls(CALL + "<tool_call>[1]</tool_call><tool_call>{</tool_call>", "hermes"))
+
+    def test_the_coder_format_reads_a_function_tag_with_its_parameters(self):
+        call = "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>"
+        two = call.replace("</function>", "<parameter=note>\na\nb\n</parameter>\n</function>")
+        self.assertEqual([{"name": "get_weather", "arguments": {"city": "Paris"}}], export_genai.tool_calls(call, "coder"))
+        self.assertEqual([{"name": "get_weather", "arguments": {"city": "Paris", "note": "a\nb"}}], export_genai.tool_calls(two, "coder"))
+        for broken in (CALL, call.replace("</function>", ""), call.replace("</parameter>", "")):
+            self.assertEqual([None], export_genai.tool_calls(broken, "coder"))
+        self.assertEqual([None], export_genai.tool_calls(call, "hermes"), "each format reads only its own blocks")
 
     def test_the_tool_cases_run_with_their_tools_beside_the_text_cases(self):
         text_case = {"model": "m-cpu", "messages": ["m"], "max_new_tokens": 4, **CASE}
@@ -150,7 +159,7 @@ class ExportGenaiTests(unittest.TestCase):
         self.assertTrue(contract["cases"])
         for case in contract["cases"]:
             self.assertIn(case["model"], directories)
-            self.assertEqual("hermes", case["call_format"])
+            self.assertIn(case["call_format"], export_genai.CALL_FORMATS)
             self.assertTrue(all(t["type"] == "function" and t["function"]["parameters"]["type"] == "object" for t in case["tools"]))
             self.assertIn(case["expected_call"]["name"], {t["function"]["name"] for t in case["tools"]})
 

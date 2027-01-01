@@ -227,21 +227,34 @@ def case_problems(case: dict, ids: list[int], text: str) -> list[str]:
     return problems + ids_problems(case, ids)
 
 
-def tool_calls(text: str) -> list:
-    """Every <tool_call>{json}</tool_call> block of a Hermes-style answer, parsed; a block that is no JSON object is None."""
-    calls = []
-    for block in re.findall(r"<tool_call>(.*?)</tool_call>", text, flags=re.S):
-        try:
-            call = json.loads(block)
-        except json.JSONDecodeError:
-            call = None
-        calls.append(call if isinstance(call, dict) else None)
-    return calls
+def _hermes_call(block: str) -> dict | None:
+    """The call of a {name, arguments} block; None for anything but a JSON object."""
+    try:
+        call = json.loads(block)
+    except json.JSONDecodeError:
+        return None
+    return call if isinstance(call, dict) else None
+
+
+def _coder_call(block: str) -> dict | None:
+    """The call of a <function=name> block with one <parameter=key> per argument, each value as text; None for anything else."""
+    call = re.fullmatch(r"\s*<function=([^>]+)>\n((?:<parameter=[^>]+>\n.*?\n</parameter>\n)*)</function>\s*", block, flags=re.S)
+    if call is None:
+        return None
+    return {"name": call[1], "arguments": dict(re.findall(r"<parameter=([^>]+)>\n(.*?)\n</parameter>\n", call[2], flags=re.S))}
+
+
+CALL_FORMATS = {"hermes": _hermes_call, "coder": _coder_call}
+
+
+def tool_calls(text: str, call_format: str) -> list:
+    """Every <tool_call> block of an answer, read in the model's call format; a block that holds no call is None."""
+    return [CALL_FORMATS[call_format](block) for block in re.findall(r"<tool_call>(.*?)</tool_call>", text, flags=re.S)]
 
 
 def tool_case_problems(case: dict, ids: list[int], text: str) -> list[str]:
     """Why one decoded tool-calling case breaks its contract: exactly the expected call, parsed, and the recorded ids."""
-    calls = tool_calls(text)
+    calls = tool_calls(text, case["call_format"])
     want = case["expected_call"]
     problems = []
     if calls != [{"name": want["name"], "arguments": want["arguments"]}]:

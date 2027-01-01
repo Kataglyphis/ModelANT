@@ -28,10 +28,11 @@ family image and released as `<name>-v<N>`. Consumers pin the asset's URL and SH
 ## 3. Critical invariant: submodule pins
 
 The scripts source the hub at the recorded `third_party/ANTfrastructure` gitlink.
-`git submodule update --init` restores it, and `submodule-pins.yml` checks it.
+`git submodule update --init` restores it, and `lint-gates.yml` checks it.
 
 ## 4. Pitfalls specific to this project
 
+- A change adds a file to `changelog.d/` and leaves `CHANGELOG.md` alone ([how](third_party/ANTfrastructure/docs/changelog-entries.md)).
 - Never commit weights or camera pictures. Weights ship only in releases.
 - Build and check only in the family image: ONNX Runtime must be the chain build
   ([building](docs/models.md#building)).
@@ -67,10 +68,10 @@ The README's quick start shows the image command.
 | Workflow | What it runs |
 | --- | --- |
 | `check.yml`, `release.yml` | `check.sh`; image build and artifact, with tag-only shared finalization |
-| `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
+| `lint-gates.yml` | Hub gates, Ruff and ty, the lockfile audit, the Renovate config, the submodule pins |
+| `mutation-gates.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
 | `codeql.yml` | Weekly code scanning |
-| `submodule-pins.yml`, `renovate-entrypoint.yml` | The pin suite; the Renovate config check |
 | `docs.yml` | The site |
 | `nightly.yml` | Each night develop moved: `check.yml`, `mutation-gates.yml`, `docs.yml`, then the verdict |
 

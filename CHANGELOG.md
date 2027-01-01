@@ -6,7 +6,8 @@
 
 - `embeddinggemma_2` is the text part of Google's EmbeddingGemma 2 for ONNX Runtime, 8 bits on the CPU, and the first model
   of the new kind `text-embedding`. An app runs it without a server. `scripts/export_embedding.py` cuts the media inputs out
-  of the ONNX Community's file and turns int8 arithmetic on, which makes it more than twice as fast. Not released yet.
+  of the ONNX Community's file and turns int8 arithmetic on, which makes it more than twice as fast. Released as
+  `embeddinggemma_2-v1`.
 - `contracts/text-embedding-v1.json` holds texts in German, English and French with their tokens and points. The points come
   from llama.cpp with the full-precision GGUF, so an index made there and a question asked here fit together.
 - An upstream file may lie in a folder of its repository: `path` names it there, `file` stays the plain name in the lock.

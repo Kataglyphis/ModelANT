@@ -40,7 +40,7 @@
       "messages": [{"role": "user", "content": "What is the capital of France? Answer in one word."}],
       "max_new_tokens": 8,
       "must_contain": "Paris",
-      "expected_ids": null
+      "expected_ids": [57590, 248046]
     }
   ]
 }

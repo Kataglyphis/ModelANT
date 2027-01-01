@@ -30,7 +30,7 @@
       "call_format": "coder",
       "max_new_tokens": 256,
       "expected_call": {"name": "get_weather", "arguments": {"city": "Paris"}},
-      "expected_ids": null
+      "expected_ids": [248058, 198, 27, 1628, 27362, 67017, 29, 198, 27, 15704, 28, 8656, 29, 198, 57590, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046]
     }
   ]
 }

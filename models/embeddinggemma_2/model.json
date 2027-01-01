@@ -1,0 +1,56 @@
+{
+  "name": "embeddinggemma_2",
+  "kind": "text-embedding",
+  "release": 1,
+  "file": "embeddinggemma_2-cpu.tar.xz",
+  "summary": "The text part of EmbeddingGemma 2 for ONNX Runtime, int8 on the CPU execution provider: search by meaning without a server.",
+  "license": "Apache-2.0",
+  "license_obligations": [
+    "Every copy carries LICENSE and NOTICE; both lie in the archive.",
+    "Google's model card says: Deployments must adhere to the Gemma Prohibited Use Policy (https://ai.google.dev/gemma/prohibited_use_policy)."
+  ],
+  "origin": {
+    "repository": "https://huggingface.co/google/embeddinggemma-2",
+    "commit": "f9972ac22e696a105c482202646979e33e4b5a1e",
+    "checkpoint": {
+      "file": "model.safetensors",
+      "sha256": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79"
+    }
+  },
+  "upstream": {
+    "repository": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX",
+    "commit": "daa72c51243991dfcaf9f9137d2c573d8f7790c0",
+    "checkpoint": {
+      "file": "model_quantized.onnx_data",
+      "path": "onnx/model_quantized.onnx_data",
+      "sha256": "278a7ff1248c3618e4bd11a607fc54f7bdc7778854230f3956d3f86bd9db4f3b"
+    },
+    "files": [
+      {
+        "file": "config_sentence_transformers.json",
+        "sha256": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5"
+      },
+      {
+        "file": "model_quantized.onnx",
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "d06edd601f851c633a2519304cbeb8dc6170d7ceb61b436625c17fb9b6e74953"
+      },
+      {
+        "file": "tokenizer.json",
+        "sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4"
+      }
+    ]
+  },
+  "embedding": {
+    "directory": "embeddinggemma_2-cpu",
+    "graph": "model_quantized.onnx",
+    "bypass": {
+      "from": "/model/multimodal_merge/Reshape_embeds/output_0",
+      "to": "/model/embed_tokens/Gather/output_0"
+    },
+    "output": "sentence_embedding",
+    "accuracy_level": 4,
+    "dimensions": 768,
+    "max_tokens": 8192
+  }
+}

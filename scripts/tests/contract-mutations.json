@@ -622,5 +622,29 @@
     "replace": "FLATPAK_ARCHES = (\"x86_64\",)",
     "test": "python3 -I scripts/tests/test_export_genai.py",
     "why": "An aarch64 machine can install only the aarch64 ref, so each release carries both."
+  },
+  {
+    "id": "embedding.point-compared",
+    "target": "scripts/export_embedding.py",
+    "find": "    if not cosine >= case[\"min_cosine\"]:",
+    "replace": "    if cosine < case[\"min_cosine\"]:",
+    "test": "python3 -I scripts/tests/test_export_embedding.py",
+    "why": "A model that answers with NaN has no point; a plain comparison lets it pass."
+  },
+  {
+    "id": "embedding.media-inputs-refused",
+    "target": "scripts/export_embedding.py",
+    "find": "    if inputs != INPUTS:",
+    "replace": "    if False:",
+    "test": "python3 -I scripts/tests/test_export_embedding.py",
+    "why": "With a media input left, a text that holds a media mark stops the whole run."
+  },
+  {
+    "id": "embedding.int8-arithmetic",
+    "target": "scripts/export_embedding.py",
+    "find": "        node.attribute.append(make_attribute(\"accuracy_level\", level))",
+    "replace": "        pass",
+    "test": "python3 -I scripts/tests/test_export_embedding.py",
+    "why": "Without the level the model still answers right, at less than half the speed."
   }
 ]

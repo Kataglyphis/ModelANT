@@ -149,3 +149,16 @@ written; `hermes` is a JSON object with `name` and `arguments` between `<tool_ca
 `</tool_call>`. The tool list carries only OpenAI fields; a consumer drops its own flags before
 it renders the template. Qwen3 thinks before it answers: its text case ends with Qwen3's
 `/no_think` switch, and its tool case lets it think.
+
+# Text-embedding contract v1
+
+`text-embedding-v1.json` holds texts for embedding model directories, each with the instruction words the
+model wants, its number of tokens and the point it belongs at. A short text also lists its token ids. A long
+one is `text`, then `piece` as often as `times` says.
+
+`point` is base64 over 768 little-endian 32-bit floats. The points come from another program than the one
+tested: llama.cpp with the full-precision GGUF. A model holds a case when it finds the same tokens and its own
+point has length 1 and a cosine of at least `min_cosine` to the recorded one. So points made with either
+program can share one index. The export runs every case alone and all of them in one padded batch.
+
+`searches` names a question and its stretches from the nearest to the farthest.

@@ -7,11 +7,11 @@ README.md | avg-sentence | 14.6
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
 README.md | bold-per-k | 7.0
-contracts/README.md | avg-sentence | 19.5
-contracts/README.md | long-share | 12.5
+contracts/README.md | avg-sentence | 18.9
+contracts/README.md | long-share | 12.0
 contracts/README.md | ids-per-k | 0.0
 contracts/README.md | bold-per-k | 0.7
-docs/models.md | avg-sentence | 16.7
-docs/models.md | long-share | 5.2
+docs/models.md | avg-sentence | 16.5
+docs/models.md | long-share | 5.1
 docs/models.md | ids-per-k | 0.0
 docs/models.md | bold-per-k | 2.2

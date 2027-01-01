@@ -145,8 +145,9 @@ cases against their own binding of the same release.
 OpenAI-style function tools, which go into the chat template beside the messages. The answer
 must hold exactly one call, the expected name with the expected arguments, and the token ids the
 release export produced under greedy decoding on the CPU. `call_format` names how a call is
-written; `hermes` is a JSON object with `name` and `arguments` between `<tool_call>` and
-`</tool_call>`. The tool list carries only OpenAI fields; a consumer drops its own flags before
+written between `<tool_call>` and `</tool_call>`. `hermes` is a JSON object with `name` and
+`arguments`. `coder` is `<function=name>` with one `<parameter=key>` per argument; every value is
+text. The tool list carries only OpenAI fields. A consumer drops its own flags before
 it renders the template. Qwen3 thinks before it answers: its text case ends with Qwen3's
 `/no_think` switch, and its tool case lets it think.
 

@@ -14,8 +14,8 @@ ANTfrastructure's
 
 Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` package
 ([A language model](#a-language-model)). `smollm2_135m_instruct` is int4 on the CPU.
-`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). SmolLM2 has an int8
-`_web` variant for the browser.
+`qwen3_0_6b` is the tool-calling baseline, int4 on the CPU or DirectML (`_dml`). `qwen3_5_2b` is the larger
+and better choice, int4 on the CPU. SmolLM2 has an int8 `_web` variant for the browser.
 
 `embeddinggemma_2` turns a text into a point for search by meaning, int8 on the CPU
 ([An embedding model](#an-embedding-model)). It is Apache-2.0 too.
@@ -82,6 +82,9 @@ reads that directory yet.
 template beside the messages. The answer must hold exactly the expected call, read in the case's
 `call_format`, and the new tokens must equal `expected_ids`. A model needs no tool case.
 
+Qwen3.5 reads pictures too, and its checkpoint carries a draft head. `text_only` and `exclude_mtp` in
+`genai.extra_options` leave both out. It answers without thinking unless the template is told to.
+
 A `-dml` directory is built without a GPU. Its cases run on the CPU, with the directory's provider
 cleared, so a GPU may decode other ids. The CPU run cannot tell whether a card loads the model.
 GenAI wants every compute node on the card, and DirectML has no kernel for `GatherBlockQuantized`.
@@ -99,6 +102,7 @@ that overflow, the model no longer answered the capital case.
 | `smollm2_135m_instruct_web` | int8 `MatMulInteger`, ORT Web's CPU build | 89 MB | "The capital of France is Paris.", the same ids |
 | `qwen3_0_6b` | int4, CPU | 320 MB | "Paris"; a `get_weather` call for Paris |
 | `qwen3_0_6b_dml` | int4 with a 16-bit embedding, DirectML | 526 MB | the same answers on the CPU, its own ids |
+| `qwen3_5_2b` | int4, CPU | SIZE MB | "Paris"; a `get_weather` call for Paris |
 
 ### The web variant
 

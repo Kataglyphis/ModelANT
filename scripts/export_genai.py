@@ -240,10 +240,10 @@ def _hermes_call(block: str) -> dict | None:
 
 def _coder_call(block: str) -> dict | None:
     """The call of a <function=name> block with one <parameter=key> per argument, each value as text; None for anything else."""
-    call = re.fullmatch(r"\s*<function=([^>]+)>\n((?:<parameter=[^>]+>\n.*?\n</parameter>\n)*)</function>\s*", block, flags=re.S)
+    call = re.fullmatch(r"\s*<function=([^>]+)>\n((?:<parameter=[^>]+>\n.*?\n</parameter>\n)*)</function>\s*", block, flags=re.DOTALL)
     if call is None:
         return None
-    return {"name": call[1], "arguments": dict(re.findall(r"<parameter=([^>]+)>\n(.*?)\n</parameter>\n", call[2], flags=re.S))}
+    return {"name": call[1], "arguments": dict(re.findall(r"<parameter=([^>]+)>\n(.*?)\n</parameter>\n", call[2], flags=re.DOTALL))}
 
 
 CALL_FORMATS = {"hermes": _hermes_call, "coder": _coder_call}
@@ -251,7 +251,7 @@ CALL_FORMATS = {"hermes": _hermes_call, "coder": _coder_call}
 
 def tool_calls(text: str, call_format: str) -> list:
     """Every <tool_call> block of an answer, read in the model's call format; a block that holds no call is None."""
-    return [CALL_FORMATS[call_format](block) for block in re.findall(r"<tool_call>(.*?)</tool_call>", text, flags=re.S)]
+    return [CALL_FORMATS[call_format](block) for block in re.findall(r"<tool_call>(.*?)</tool_call>", text, flags=re.DOTALL)]
 
 
 def tool_case_problems(case: dict, ids: list[int], text: str) -> list[str]:

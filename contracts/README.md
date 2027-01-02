@@ -163,3 +163,13 @@ point has length 1 and a cosine of at least `min_cosine` to the recorded one. So
 program can share one index. The export runs every case alone and all of them in one padded batch.
 
 `searches` names a question and its stretches from the nearest to the farthest.
+
+# Text-recognition contract v1
+
+`text-recognition-v1.json` holds an invented page for a directory that reads scans. Each line has its box and its
+exact text. `bits` is base64 over zlib over the rows, eight points a byte, 1 for white. As a picture with
+`/FlateDecode` in a PDF they are a scan.
+
+The export runs both models alone. The finder must be sure of every line from end to end, and of nothing else.
+The speller must read every box exactly. A consumer finds the boxes with its own code. So its test reads the
+whole page and compares the lines in their order.

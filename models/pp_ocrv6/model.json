@@ -1,0 +1,39 @@
+{
+  "name": "pp_ocrv6",
+  "kind": "text-recognition",
+  "release": 1,
+  "file": "pp_ocrv6-onnx.tar.xz",
+  "summary": "PP-OCRv6 for ONNX Runtime: a small model finds the lines on the picture of a page, a medium one spells them.",
+  "license": "Apache-2.0",
+  "license_obligations": [
+    "Every copy carries LICENSE and NOTICE; both lie in the archive."
+  ],
+  "upstream": {
+    "repository": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec_onnx",
+    "commit": "50c7eacafc52fa7bcf4194e8cd08e46f8558504b",
+    "checkpoint": {
+      "file": "inference.onnx",
+      "sha256": "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba"
+    },
+    "files": [
+      {
+        "file": "inference.yml",
+        "sha256": "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129"
+      }
+    ]
+  },
+  "finder": {
+    "repository": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx",
+    "commit": "28fe5895c24fd108c19eb3e8479f4ab385fbfc62",
+    "checkpoint": {
+      "file": "inference.onnx",
+      "sha256": "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"
+    },
+    "files": []
+  },
+  "recognition": {
+    "directory": "pp_ocrv6-onnx",
+    "letters": 18708,
+    "line_height": 48
+  }
+}

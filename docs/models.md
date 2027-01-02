@@ -18,7 +18,8 @@ Language models for ONNX Runtime GenAI are all Apache-2.0, each with a `.deb` pa
 and better choice, int4 on the CPU. SmolLM2 has an int8 `_web` variant for the browser.
 
 `embeddinggemma_2` turns a text into a point for search by meaning, int8 on the CPU
-([An embedding model](#an-embedding-model)). It is Apache-2.0 too.
+([An embedding model](#an-embedding-model)). `pp_ocrv6` reads the picture of a page
+([a model that reads scans](scans.md)). Both are Apache-2.0 too.
 
 ## What a model looks like
 
@@ -102,7 +103,7 @@ that overflow, the model no longer answered the capital case.
 | `smollm2_135m_instruct_web` | int8 `MatMulInteger`, ORT Web's CPU build | 89 MB | "The capital of France is Paris.", the same ids |
 | `qwen3_0_6b` | int4, CPU | 320 MB | "Paris"; a `get_weather` call for Paris |
 | `qwen3_0_6b_dml` | int4 with a 16-bit embedding, DirectML | 526 MB | the same answers on the CPU, its own ids |
-| `qwen3_5_2b` | int4, CPU | SIZE MB | "Paris"; a `get_weather` call for Paris |
+| `qwen3_5_2b` | int4, CPU | 1,004 MB | "Paris"; a `get_weather` call for Paris |
 
 ### The web variant
 
@@ -199,7 +200,7 @@ Every model kind carries `<name>.LICENSE` and `<name>.NOTICE` (ship both with th
 `<name>.contract.tar.gz` and `SHA256SUMS`. Detector releases also carry `<name>.onnx` and the pinned upstream
 checkpoint, mirrored so rebuilding does not depend on Google Drive. GenAI payloads use the archive, Debian
 package and both Flatpaks named in [A language model](#a-language-model), rather than an ONNX and checkpoint.
-An embedding model has the archive alone; the shared finalizer does not know that kind yet (`BACKLOG.md`).
+An embedding model and one that reads scans have the archive alone.
 The contract archive also carries the project `LICENSE` and `NOTICE`; the shared package verifier checks all
 four texts before the archive is published. The shared mutation workflow checks that omission and bypassing
 the verifier both fail CI.

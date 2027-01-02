@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds models/<name> from its pinned upstream by its kind: a detector's ONNX, a GenAI model and its package, or an embedding model.
+# Builds models/<name> from its pinned upstream by its kind: a detector's ONNX, a GenAI model and its package, an embedding model, or one that reads scans.
 set -euo pipefail
 
 name="${1:?usage: build.sh <name> <out-dir>}"
@@ -77,8 +77,9 @@ build_text_generation() {
   released=("${file}" "${name}_${release}_all.deb" "${name}-${release}-x86_64.flatpak" "${name}-${release}-aarch64.flatpak")
 }
 
-build_text_embedding() {
-  python3 "${root}/scripts/export_embedding.py" --model-json "${spec}" --work "${work}" --out "${out}"
+# Export script $1 writes the archive, and the model ships as that alone.
+build_archive() {
+  python3 "${root}/scripts/$1" --model-json "${spec}" --work "${work}" --out "${out}"
   released=("${file}")
 }
 
@@ -86,7 +87,8 @@ released=()
 case "${kind}" in
   detection) build_detection ;;
   text-generation) build_text_generation ;;
-  text-embedding) build_text_embedding ;;
+  text-embedding) build_archive export_embedding.py ;;
+  text-recognition) build_archive export_recognition.py ;;
   *) printf 'unknown model kind %s in %s\n' "${kind}" "${spec}" >&2; exit 2 ;;
 esac
 cp "${root}/models/${name}/LICENSE" "${out}/${name}.LICENSE"

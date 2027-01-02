@@ -646,5 +646,29 @@
     "replace": "        pass",
     "test": "python3 -I scripts/tests/test_export_embedding.py",
     "why": "Without the level the model still answers right, at less than half the speed."
+  },
+  {
+    "id": "recognition.line-must-match",
+    "target": "scripts/export_recognition.py",
+    "find": "        if text != wanted[\"text\"]:",
+    "replace": "        if False:",
+    "test": "python3 -I scripts/tests/test_export_recognition.py",
+    "why": "Letters in a wrong order still give text; only the exact line proves that the list fits the speller."
+  },
+  {
+    "id": "recognition.nan-finds-nothing",
+    "target": "scripts/export_recognition.py",
+    "find": "        if not sure >= case[\"min_found\"]:",
+    "replace": "        if sure < case[\"min_found\"]:",
+    "test": "python3 -I scripts/tests/test_export_recognition.py",
+    "why": "A finder that answers with NaN finds no line; a plain comparison lets it pass."
+  },
+  {
+    "id": "recognition.letters-counted",
+    "target": "scripts/export_recognition.py",
+    "find": "    if len(letters) != count or any(",
+    "replace": "    if any(",
+    "test": "python3 -I scripts/tests/test_export_recognition.py",
+    "why": "One letter too few shifts every letter behind it."
   }
 ]

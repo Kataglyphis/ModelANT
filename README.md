@@ -56,6 +56,7 @@ describes.
 | Topic | Read |
 | --- | --- |
 | The models, their licences and their releases | [docs/models.md](docs/models.md#the-models) |
+| The model that reads scans | [docs/scans.md](docs/scans.md) |
 | Building, releasing, comparing and adding a model | [docs/models.md](docs/models.md#building) |
 | Updating dependencies | [docs/models.md](docs/models.md#dependency-updates) |
 | Shared inference tensors, decode rules and model validation | [contracts/README.md](contracts/README.md) |

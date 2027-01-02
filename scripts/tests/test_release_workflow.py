@@ -276,6 +276,23 @@ class PreflightExecutionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("metadata name", result.stderr)
 
+    def test_manual_dispatch_rejects_a_kind_that_no_tag_could_release(self) -> None:
+        self.write_spec({**SPEC, "kind": "text-unheard-of", "release": 1})
+        result = self.preflight("--model", "demo")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unsupported model kind", result.stderr)
+
+    def test_every_model_of_this_repository_could_be_released(self) -> None:
+        for spec in sorted((ROOT / "models").glob("*/model.json")):
+            with self.subTest(model=spec.parent.name):
+                result = subprocess.run(
+                    [sys.executable, "-I", str(PREFLIGHT), "--root", str(ROOT), "--model", spec.parent.name],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_tag_identity_failure_writes_no_build_outputs(self) -> None:
         self.write_spec({**SPEC, "name": "other"})
         self.git("add", "--", "models/demo/model.json")

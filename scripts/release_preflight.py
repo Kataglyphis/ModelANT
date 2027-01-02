@@ -33,6 +33,8 @@ def manual_name(root: Path, name: str) -> str:
     spec = finalizer.read_json(root / "models" / name / "model.json")
     if spec.get("name") != name:
         raise finalizer.ReleaseError(f"metadata name {spec.get('name')!r} does not match model {name!r}")
+    # What a tag would be refused for, a trial build says already.
+    finalizer._metadata_variant("model", spec, name, spec.get("release", 1))
     return name
 
 

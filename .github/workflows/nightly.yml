@@ -39,8 +39,12 @@ jobs:
     if: needs.changed.outputs.run == 'true'
     permissions:
       contents: read
-    uses: ./.github/workflows/mutation-gates.yml
-    secrets: inherit
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/mutation-gates.yml@develop
+    with:
+      manifest: scripts/tests/contract-mutations.json
+      submodules: 'true'
+      # Recipes import numpy and Pillow, which the image's Python has and the runner's lacks, as in check.yml.
+      in-image: true
 
   # The lanes gate the publish through needs:, so a red check never reaches the site.
   docs:

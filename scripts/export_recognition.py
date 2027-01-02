@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Kataglyphis
 # SPDX-License-Identifier: Apache-2.0
 """Pack the two pinned models that read a scanned page, after they found and spelled the page of their contract."""
-import argparse
 import base64
 import importlib
 import json
@@ -128,27 +127,14 @@ def contract_problems(model_dir: pathlib.Path, contract: dict, line_height: int,
 
 def main() -> int:
     """Fetch, check and pack one model; 1 when its contract does not hold."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-json", required=True, type=pathlib.Path)
-    parser.add_argument("--work", required=True, type=pathlib.Path)
-    parser.add_argument("--out", required=True, type=pathlib.Path)
-    args = parser.parse_args()
-    spec = json.loads(args.model_json.read_text(encoding="utf-8"))
+    args, spec = export_genai.arguments(__doc__)
     speller = export_genai.fetch_upstream(spec, args.work)
     finder = export_genai.fetch_upstream({"name": f"{spec['name']}-finder", "upstream": spec["finder"]}, args.work)
     model_dir = args.work / spec["recognition"]["directory"]
     export(speller, finder, model_dir, spec)
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
     problems = contract_problems(model_dir, contract, spec["recognition"]["line_height"])
-    for problem in problems:
-        print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
-    if problems:
-        return 1
-    # An app downloads this archive alone, so the texts its licence asks for lie inside it.
-    for name in ("LICENSE", "NOTICE"):
-        shutil.copyfile(args.model_json.parent / name, model_dir / name)
-    export_genai.pack(model_dir, args.out / spec["file"])
-    return 0
+    return export_genai.finish(args, spec, model_dir, problems)
 
 
 if __name__ == "__main__":

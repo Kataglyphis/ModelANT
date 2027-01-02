@@ -365,22 +365,43 @@ def in_own_process(work, *args):
         return pool.submit(work, *args).result()
 
 
-def main() -> int:
-    """Fetch, build, check and pack one model; 1 when its contract does not hold."""
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(usage: str) -> tuple[argparse.Namespace, dict]:
+    """The command line that every export script takes, and the spec its model.json holds."""
+    parser = argparse.ArgumentParser(description=usage)
     parser.add_argument("--model-json", required=True, type=pathlib.Path)
     parser.add_argument("--work", required=True, type=pathlib.Path)
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args()
-    spec = json.loads(args.model_json.read_text())
+    return args, json.loads(args.model_json.read_text(encoding="utf-8"))
+
+
+def failed(problems: list[str]) -> bool:
+    """Whether the contract does not hold; every problem is named on stderr."""
+    for problem in problems:
+        print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
+    return bool(problems)
+
+
+def finish(args: argparse.Namespace, spec: dict, model_dir: pathlib.Path, problems: list[str]) -> int:
+    """Pack a model that ships as its archive alone; 1 and no archive when its contract does not hold."""
+    if failed(problems):
+        return 1
+    # An app downloads this archive alone, so the texts its licence asks for lie inside it.
+    for name in ("LICENSE", "NOTICE"):
+        shutil.copyfile(args.model_json.parent / name, model_dir / name)
+    pack(model_dir, args.out / spec["file"])
+    return 0
+
+
+def main() -> int:
+    """Fetch, build, check and pack one model; 1 when its contract does not hold."""
+    args, spec = arguments(__doc__)
     model_root = args.model_json.parent
     src = fetch_upstream(spec, args.work)
     model_dir = args.work / spec["genai"]["directory"]
     # The exporter keeps the weights in memory, and a runner with 16 GB then had no room for the packages of a 2B model.
     problems = in_own_process(export_problems, src, model_dir, spec["genai"], args.work / "builder-cache")
-    for problem in problems:
-        print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
-    if problems:
+    if failed(problems):
         return 1
     pack(model_dir, args.out / spec["file"])
     notices = [model_root / "LICENSE", model_root / "NOTICE"]

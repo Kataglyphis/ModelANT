@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kataglyphis
 # SPDX-License-Identifier: Apache-2.0
+import io
 import json
 import os
 import shutil
@@ -284,6 +285,21 @@ class ExportGenaiTests(unittest.TestCase):
         self.assertEqual(["m-cpu", "m-cpu/genai_config.json", "m-cpu/sub", "m-cpu/sub/model.onnx"],
                          [m.name for m in members])
         self.assertEqual({(0, 0, 0)}, {(m.mtime, m.uid, m.gid) for m in members})
+
+    def test_only_a_model_that_holds_its_contract_becomes_an_archive_with_its_licence(self):
+        home = MODELS / "pp_ocrv6"
+        argv = ["export", "--model-json", str(home / "model.json"), "--work", "w", "--out", str(self.work)]
+        with mock.patch.object(sys, "argv", argv):
+            args, spec = export_genai.arguments("usage")
+        archive = self.work / spec["file"]
+        with mock.patch.object(sys, "stderr", io.StringIO()) as said:
+            self.assertEqual(1, export_genai.finish(args, spec, self.model, ["c: a wrong line", "d: no line"]))
+        self.assertEqual("CONTRACT FAIL: c: a wrong line\nCONTRACT FAIL: d: no line\n", said.getvalue())
+        self.assertFalse(archive.exists())
+        self.assertEqual(0, export_genai.finish(args, spec, self.model, []))
+        with tarfile.open(archive) as packed:
+            for name in ("LICENSE", "NOTICE"):
+                self.assertEqual((home / name).read_bytes(), packed.extractfile(f"m-cpu/{name}").read())
 
     @unittest.skipUnless(shutil.which("dpkg-deb"), "dpkg-deb is not installed")
     def test_the_package_installs_the_model_and_its_notices(self):

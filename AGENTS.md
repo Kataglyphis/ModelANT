@@ -70,11 +70,10 @@ The README's quick start shows the image command.
 | --- | --- |
 | `check.yml`, `release.yml` | `check.sh`; image build and artifact, with tag-only shared finalization |
 | `lint-gates.yml` | Hub gates, Ruff and ty, the lockfile audit, the Renovate config, the submodule pins |
-| `mutation-gates.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `security-audit.yml` | Hub reports |
 | `codeql.yml` | Weekly code scanning |
 | `docs.yml` | The site |
-| `nightly.yml` | Each night develop moved: `check.yml`, `mutation-gates.yml`, `docs.yml`, then the verdict |
+| `nightly.yml` | Each night develop moved: `check.yml`, the hub's mutation gates over `contract-mutations.json`, `docs.yml`, then the verdict. `force` runs it by hand |
 
 ## 6. Docs owned by this repo
 

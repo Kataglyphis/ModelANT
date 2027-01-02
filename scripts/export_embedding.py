@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Kataglyphis
 # SPDX-License-Identifier: Apache-2.0
 """Build a text-embedding model from its pinned ONNX conversion: keep the text part, check its points, and pack it."""
-import argparse
 import base64
 import copy
 import importlib
@@ -176,25 +175,12 @@ def contract_problems(model_dir: pathlib.Path, contract: dict, embedder=Embedder
 
 def main() -> int:
     """Fetch, cut, check and pack one model; 1 when its contract does not hold."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-json", required=True, type=pathlib.Path)
-    parser.add_argument("--work", required=True, type=pathlib.Path)
-    parser.add_argument("--out", required=True, type=pathlib.Path)
-    args = parser.parse_args()
-    spec = json.loads(args.model_json.read_text(encoding="utf-8"))
+    args, spec = export_genai.arguments(__doc__)
     src = export_genai.fetch_upstream(spec, args.work)
     model_dir = args.work / spec["embedding"]["directory"]
     export(src, model_dir, spec)
     problems = contract_problems(model_dir, json.loads(CONTRACT.read_text(encoding="utf-8")))
-    for problem in problems:
-        print(f"CONTRACT FAIL: {problem}", file=sys.stderr)
-    if problems:
-        return 1
-    # An app downloads this archive alone, so the texts its licence asks for lie inside it.
-    for name in ("LICENSE", "NOTICE"):
-        shutil.copyfile(args.model_json.parent / name, model_dir / name)
-    export_genai.pack(model_dir, args.out / spec["file"])
-    return 0
+    return export_genai.finish(args, spec, model_dir, problems)
 
 
 if __name__ == "__main__":

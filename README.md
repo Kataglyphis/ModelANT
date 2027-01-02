@@ -62,6 +62,7 @@ describes.
 | Shared inference tensors, decode rules and model validation | [contracts/README.md](contracts/README.md) |
 | Why models live outside the code; the lock | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
 | Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
+| What it does with your data | [PRIVACY.md](PRIVACY.md) |
 | Known work; changes | [BACKLOG.md](BACKLOG.md), [CHANGELOG.md](CHANGELOG.md) |
 | This README and docs/ as a site | [kataglyphis.github.io/ModelANT](https://kataglyphis.github.io/ModelANT/) |
 

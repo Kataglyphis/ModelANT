@@ -1,0 +1,26 @@
+# The facts behind PRIVACY.md and PRIVACY.de.md: https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/privacy-facts.md
+name = "ModelANT"
+url = "https://github.com/Kataglyphis/ModelANT"
+changed = 2027-01-02
+scope = { en = "For the models and the tools that build them.", de = "Für die Modelle und die Werkzeuge, die sie bauen." }
+summary = { en = "The models are files. They run in the program that loads them, and send nothing.", de = "Die Modelle sind Dateien. Sie laufen in dem Programm, das sie lädt, und senden nichts." }
+deleting = { en = "Delete the model files.", de = "Lösche die Modelldateien." }
+
+[[contact]]
+who = "GitHub"
+hosts = ["github.com"]
+when = { en = "You or a program of yours downloads a model.", de = "Du oder ein Programm von dir lädt ein Modell herunter." }
+receives = { en = "Your IP address and what was requested", de = "Deine IP-Adresse und was abgerufen wurde" }
+policy = "https://docs.github.com/privacy"
+
+[[contact]]
+who = "Hugging Face"
+hosts = ["huggingface.co"]
+reporters = ["Hugging Face Hub"]
+when = { en = "You build a model yourself. The tools download the original model, and the library they use can report its version and your system.", de = "Du baust ein Modell selbst. Die Werkzeuge laden das Original herunter, und die Bibliothek dafür kann ihre Version und dein System melden." }
+receives = { en = "Your IP address, what was requested, and the versions of the library and of Python. `HF_HUB_DISABLE_TELEMETRY=1` turns the report off.", de = "Deine IP-Adresse, was abgerufen wurde, und die Versionen der Bibliothek und von Python. `HF_HUB_DISABLE_TELEMETRY=1` schaltet die Meldung ab." }
+policy = "https://huggingface.co/privacy"
+
+[[quiet]]
+hosts = ["ai.google.dev"]
+why = "links to the licences of the models"
